@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { parseVideo, prefersReducedMotion } from '../lib/utils.js';
+import { useEffect, useRef } from 'react';
+import { parseVideo } from '../lib/utils.js';
 import Link from './Link.jsx';
+import Preview, { previewFor } from './Preview';
 import Still from './Still.jsx';
 
 const Play = () => (
@@ -48,13 +49,9 @@ const Close = () => (
  * filmnya, langsung di dalam kartu. Ikon bingkai membuka still.
  */
 export default function VideoCard({ p, playing, onPlay, onStop, onStills, sizes }) {
-  const [peek, setPeek] = useState(false);
   const card = useRef(null);
   const was = useRef(false);
   const v = parseVideo(p.video);
-  const enter = (e) => {
-    if (e.pointerType === 'mouse' && v?.type === 'file' && !prefersReducedMotion()) setPeek(true);
-  };
 
   // fokus keyboard ikut pindah: ke tombol tutup saat mulai, kembali ke kartu saat ditutup
   useEffect(() => {
@@ -72,12 +69,10 @@ export default function VideoCard({ p, playing, onPlay, onStop, onStills, sizes 
       <article
         ref={card}
         className={`vcard ${playing ? 'is-playing' : ''}`}
-        onPointerEnter={enter}
-        onPointerLeave={() => setPeek(false)}
         onKeyDown={(e) => playing && e.key === 'Escape' && onStop()}
       >
         <Still src={p.poster} alt={p.posterAlt} focusX={p.focusX} focusY={p.focusY} sizes={sizes} />
-        {peek && !playing && <video src={v.src} muted loop autoPlay playsInline aria-hidden="true" />}
+        {!playing && <Preview src={previewFor(p)} />}
         {playing && v?.type === 'embed' && (
           <iframe src={v.src} title={p.title} allow="autoplay; fullscreen; picture-in-picture" />
         )}

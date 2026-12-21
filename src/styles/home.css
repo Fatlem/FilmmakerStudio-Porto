@@ -116,15 +116,16 @@
   background-size: 100% 1px;
 }
 .screening dialog {
+  color: #141413;
+  text-shadow: none;
   padding: 0;
   border: none;
   background: none;
-  color: inherit;
   width: min(90vw, 820px);
   text-align: center;
 }
 .screening dialog::backdrop {
-  background: #040406d9;
+  background: #fff;
   backdrop-filter: blur(14px);
 }
 .screening dialog button {

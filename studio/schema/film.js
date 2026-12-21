@@ -37,6 +37,11 @@ export const film = () => defineType({
 
     picture('poster', 'Gambar utama', { group: 'media', description: 'Mendatar 16:9, lebar minimal 1600 px. Dipakai di homepage dan kartu video.', validation: (r) => r.required().error('Film tanpa gambar utama tidak ditampilkan di situs.') }),
     defineField({
+      name: 'previewClip', title: 'Klip pratinjau otomatis', type: 'file', group: 'media',
+      options: { accept: 'video/mp4,video/webm' },
+      description: 'Klip 16:9 tanpa suara, 5–12 detik untuk beranda, arsip, dan detail. Untuk film YouTube atau Vimeo, unggah cuplikan di sini.',
+    }),
+    defineField({
       name: 'trailerUrl', title: 'Link film', type: 'url', group: 'media', description: 'YouTube atau Vimeo. Diputar saat kartu film diklik.',
       validation: (r) => r.custom((v) => !v || parseVideo(v) ? true : 'Link ini tidak dikenali. Pakai link video YouTube atau Vimeo.'),
     }),

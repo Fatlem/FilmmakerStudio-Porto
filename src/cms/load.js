@@ -35,6 +35,7 @@ function toProject(f) {
   return {
     slug: f.slug, title: f.title, section: f.section || '', category: f.category || '', year: f.year || '', duration: f.duration || '',
     genre: f.genre || '', role: f.role || '', featured: !!f.featured, synopsis: f.synopsis || '',
+    preview: f.preview || f.trailerFile || '',
     video: f.trailerUrl || f.trailerFile || '',
     poster: poster.src, posterAlt: poster.alt, focusX: poster.focusX, focusY: poster.focusY,
     stills: images(f.stills, `Still film ${f.title}`),

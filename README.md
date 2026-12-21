@@ -6,7 +6,11 @@ Portofolio film React + Vite dengan Sanity Studio dan editor beranda khusus.
 
 Masuk ke **/studio → Konten → Pengaturan situs & kontak → Homepage**. Pilih poster untuk memasukkan atau mengeluarkan film. Geser daftar di bawah poster untuk mengatur urutan, lalu klik **Publish**. Pratinjau mensimulasikan posisi judul di desktop menggunakan poster film yang sudah terbit. Kosongkan pilihan untuk kembali ke mode otomatis. Mode ini mendahulukan film prioritas lalu mengisi hingga enam posisi sesuai urutan Film.
 
-Showreel menjadi latar awal, diikuti video clip bila showreel kosong, lalu poster pertama. Arahkan kursor atau gunakan Tab untuk mengganti latar. Klik judul untuk menuju detail film. **Archive** membuka Short Movie dan Commercial. **About** membuka Biograph, Achievement, dan Contact.
+Showreel menjadi latar awal. Jika kosong, beranda memakai video clip, lalu pratinjau atau poster film pertama. Mode contoh menyediakan klip bawaan. Arahkan kursor atau gunakan Tab untuk mengganti latar. Klik judul untuk menuju detail film. **Archive** membuka Short Movie dan Commercial. **About** membuka Biograph, Achievement, dan Contact.
+
+## Klip otomatis
+
+Di **Film → Media → Klip pratinjau otomatis**, unggah MP4 atau WebM 16:9 lalu klik Publish. Jika kosong, situs memakai file film yang diunggah. Untuk tautan YouTube atau Vimeo gunakan klip terpisah. Selama keterangan contoh diaktifkan, sepuluh film bawaan juga memiliki montase dari still masing-masing. Video pratinjau diputar tanpa suara ketika terlihat dan berhenti saat keluar layar. Pengaturan pengurangan gerak menonaktifkan animasi serta pratinjau otomatis.
 
 ## Menjalankan
 

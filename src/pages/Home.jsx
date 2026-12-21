@@ -3,7 +3,7 @@ import { projects } from '../content/projects';
 import { nav, site } from '../content/site';
 import Link from '../components/Link';
 import Still from '../components/Still';
-import { prefersReducedMotion } from '../lib/utils';
+import Preview, { previewFor } from '../components/Preview';
 
 import { selectFilms } from '../lib/selection';
 
@@ -16,7 +16,10 @@ export default function Home() {
     setMenu(label);
     panel.current.showModal();
   }
-  const reel = site.showreel || site.homeClip;
+  const reel =
+    active === null
+      ? site.showreel || site.clip || (films[0] && previewFor(films[0]))
+      : previewFor(films[active]);
   return (
     <section className="screening">
       <div className="backdrop" aria-hidden="true">
@@ -33,9 +36,7 @@ export default function Home() {
         {!films.length && (
           <Still className="lit" src={site.aboutImage?.src || '/stills/bioskop-2.webp'} eager />
         )}
-        {reel && !prefersReducedMotion() && (
-          <video src={reel} className={active === null ? 'lit' : ''} muted autoPlay playsInline loop />
-        )}
+        <Preview key={reel} src={reel} />
       </div>
       <nav className="mast" aria-label="Menu utama">
         <Link to="/">{site.brand}</Link>
