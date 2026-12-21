@@ -1,3 +1,4 @@
+import MotionLabel from './components/MotionLabel.jsx';
 import { installTypeMotion, revealName } from './lib/typeMotion';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -44,7 +45,7 @@ try {
       <h1 className="serif">Proyektornya macet sebentar.</h1>
       <p>Isi situs belum bisa dimuat. Periksa koneksi internetmu, lalu coba lagi.</p>
       <button type="button" className="btn" onClick={() => window.location.reload()}>
-        Coba lagi
+        <MotionLabel>Coba lagi</MotionLabel>
       </button>
     </div>,
   );

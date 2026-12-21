@@ -34,6 +34,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .sr, .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; left: var(--pad); top: -80px; z-index: 200; background: var(--text); color: var(--bg); padding: 12px 18px; }
 .skip:focus { top: 12px; }
+.motion-label { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
 .line { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease); padding-bottom: 2px; }
 .line:hover, .line[aria-current], .line:focus-visible { background-size: 100% 1px; }
 
@@ -92,12 +93,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 @keyframes fade { from { opacity: 0; } }
 
 /* Transisi gerbang */
-.gate { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
-.gate i { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--bg); transform: scaleY(0); transition: transform .7s var(--ease); }
-.gate i:first-child { top: 0; transform-origin: top; }
-.gate i:last-child { bottom: 0; transform-origin: bottom; }
-.gate.closed { pointer-events: auto; }
-.gate.closed i { transform: none; transition: transform .42s var(--shut); }
+.gate { position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:white;color:#141413;opacity:0;pointer-events:none;transition:opacity .42s ease; }
+.gate.closed { opacity:1;pointer-events:auto;transition-duration:.3s; }
 
 /* Loader */
 .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; }
@@ -161,3 +158,63 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #intro.finished { opacity: 0; }
 @media (max-width: 700px) and (orientation: portrait) { #intro span { font-size: 11.6vw; } }
 @media (prefers-reduced-motion: reduce) { #intro { display: none; } }
+
+/* Keep the hit area fixed while the label moves. */
+.motion-label {
+  transition: translate .58s cubic-bezier(.22,.7,.26,1), opacity .48s ease, filter .48s ease;
+}
+:is(.header,.mast,.film-tile h2) .motion-label {
+  background: linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;
+  transition-property: translate, opacity, filter, background-size;
+  transition-duration: .58s, .48s, .48s, .55s;
+}
+.header [aria-current] .motion-label,
+:is(.header,.mast) :is(a,button):is(:hover,:focus-visible) .motion-label,
+.film-tile:is(:hover,:focus-within) h2 .motion-label { background-size:100% 1px; }
+
+@media (prefers-reduced-motion:no-preference) {
+  :is(a,button):focus-visible .motion-label { translate: min(.14em, 6px) 0; }
+  @media (hover:hover) {
+    :is(a,button):hover .motion-label,
+    .film-tile:hover h2 .motion-label {
+      translate: min(.14em, 6px) 0;
+      opacity: .88;
+    }
+  }
+}
+
+/* A short version of the opening title, with the same left-to-right blur. */
+.gate > .motion-label {
+  max-width: 92vw;
+  font: 400 min(5.3vw, 11vh)/1.08 var(--serif);
+  letter-spacing: -.035em;
+  transform: scaleX(.85);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (max-width:700px) and (orientation:portrait) {
+  .gate > .motion-label { font-size: 11.6vw; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .gate .letter-run > span,
+  .screening dialog[open] a .letter-run > span,
+  .menu.is-open a .letter-run > span {
+    display: inline-block;
+    white-space: pre;
+    animation: letter-sweep .74s cubic-bezier(.2,.7,.12,1) both;
+    animation-delay: calc(.21s + var(--step) * .64s);
+  }
+  .screening dialog[open] a .letter-run > span,
+  .menu.is-open a .letter-run > span {
+    animation-duration: .62s;
+    animation-delay: calc(.11s + var(--step) * .47s);
+  }
+  .motion-label.pressed .letter-run > span {
+    animation: label-reveal .49s var(--ease) both;
+    animation-delay: calc(var(--step) * .42s);
+  }
+}
+@keyframes label-reveal {
+  from { opacity: .12; filter: blur(4px); }
+  to { opacity: 1; filter: blur(0); }
+}

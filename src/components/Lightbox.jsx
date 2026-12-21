@@ -1,3 +1,4 @@
+import MotionLabel from './MotionLabel.jsx';
 import { useEffect, useRef } from 'react';
 import { asset, mod } from '../lib/utils.js';
 import { Arrow } from './FilmCarousel.jsx';
@@ -35,7 +36,7 @@ export default function Lightbox({ images, title, at, onChange }) {
             <span>{at + 1} / {images.length}</span>
             <button type="button" onClick={() => move(-1)} aria-label="Still sebelumnya"><Arrow flip /></button>
             <button type="button" onClick={() => move(1)} aria-label="Still berikutnya"><Arrow /></button>
-            <button type="button" onClick={() => onChange(null)}>Close</button>
+            <button type="button" onClick={() => onChange(null)}><MotionLabel>Close</MotionLabel></button>
           </div>
         </>
       )}

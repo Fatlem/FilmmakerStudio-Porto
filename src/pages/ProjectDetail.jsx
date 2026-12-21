@@ -57,9 +57,9 @@ export default function ProjectDetail() {
         </section>
       )}
 
-      {next.slug !== slug && <Link to={`/portfolio/${next.slug}`} className="next" data-cursor="View">
+      {next.slug !== slug && <Link to={`/portfolio/${next.slug}`} className="next" data-title={next.title} data-cursor="View">
         <Still src={next.poster} alt="" focusX={next.focusX} focusY={next.focusY} parallax />
-        <span className="wrap"><span>Next film</span><span className="serif">{next.title}</span></span>
+        <span className="wrap motion-label"><span>Next film</span><span className="serif">{next.title}</span></span>
       </Link>}
     </article>
   );

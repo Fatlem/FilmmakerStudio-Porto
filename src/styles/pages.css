@@ -183,7 +183,6 @@ body:has(.catalog){--bg:#fff;--text:#141413;--line:#dadad7;--muted:#636362;--sec
 body .header{font-size:13px;gap:24px;background:var(--bg)}
 body .brand{font:800 19px/1 var(--sans);letter-spacing:-.065em;text-transform:uppercase;transform:scaleX(.82);transform-origin:left}
 body :is(.nav a,.clock,.menu nav a){color:inherit;min-width:auto}
-body .header :is([aria-current],a:hover){text-decoration:underline;text-underline-offset:4px}
 .catalog{min-height:80vh}
 .catalog .page-title{height:clamp(138px,14.5vw,220px);padding:var(--header) 0 0;border:0;align-items:center;justify-content:center;flex-direction:row;gap:0}
 .catalog .page-title h1{font:600 14px/1.3 var(--sans);letter-spacing:-.03em;margin:0;padding:0}
@@ -195,7 +194,6 @@ body .header :is([aria-current],a:hover){text-decoration:underline;text-underlin
 .cover-link{position:absolute;inset:0}
 .film-tile h2,.catalog .awards h2{font:600 14px/1.25 var(--sans);letter-spacing:-.025em;margin:clamp(18px,2vw,36px) 10px 2px}
 .film-tile p,.catalog .awards p{color:var(--muted)}
-.film-tile:hover h2 a{text-decoration:underline;text-underline-offset:3px}
 .vcard-icons button{background:#1115;color:white}
 @media(hover:hover){.film-tile .vcard-icons{opacity:0;transition:opacity .25s}.film-tile:is(:hover,:focus-within) .vcard-icons,.is-playing .vcard-icons{opacity:1}}
 .catalog .awards li{display:flex;flex-direction:column;align-items:center;padding:0;border:0;gap:2px}

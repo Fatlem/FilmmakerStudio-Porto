@@ -1,3 +1,4 @@
+import MotionLabel from '../components/MotionLabel.jsx';
 import { useState, useRef } from 'react';
 import { projects } from '../content/projects';
 import { nav, site } from '../content/site';
@@ -15,12 +16,10 @@ export default function Home() {
   function open(label) {
     setMenu(label);
     panel.current.showModal();
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.current.animate([{opacity:0,filter:'blur(8px)',translate:'0 12px'},{opacity:1,filter:'blur(0)',translate:'0 0'}],{duration:480,easing:'ease-out'})
   }
-  const reel =
-    active === null
-      ? site.showreel || site.clip || (films[0] && previewFor(films[0]))
-      : previewFor(films[active]);
+  const reel = site.showreel || site.clip || (films[0] && previewFor(films[0]));
+  const selected = active === null ? reel : previewFor(films[active]);
+  const sources = [...new Set([reel, ...films.map(previewFor)].filter(Boolean))];
   return (
     <section className="screening">
       <div className="backdrop" aria-hidden="true">
@@ -37,15 +36,15 @@ export default function Home() {
         {!films.length && (
           <Still className="lit" src={site.aboutImage?.src || '/stills/bioskop-2.webp'} eager />
         )}
-        <Preview key={reel} src={reel} />
+        {sources.map(src => <Preview key={src} src={src} enabled={selected === src} />)}
       </div>
       <nav className="mast" aria-label="Menu utama">
         <Link to="/">{site.brand}</Link>
         <button onClick={() => open('About')} aria-haspopup="dialog">
-          About
+          <MotionLabel>About</MotionLabel>
         </button>
         <button onClick={() => open('Archive')} aria-haspopup="dialog">
-          Archive
+          <MotionLabel>Archive</MotionLabel>
         </button>
       </nav>
       <h1 data-enter>{site.name || site.brand}</h1>
@@ -54,12 +53,12 @@ export default function Home() {
           key={p.slug}
           to={'/portfolio/' + p.slug}
           className="floating" style={{"--delay":i*65+"ms"}}
-          onFocus={() => setActive(i)}
+          onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setActive(i); }}
           onBlur={() => setActive(null)}
-          onPointerEnter={() => setActive(i)}
+          onPointerEnter={(e) => { if (e.pointerType !== "touch") setActive(i); }}
           onPointerLeave={() => setActive(null)}
         >
-          <span className="line motion-label">{p.title}</span>
+          <MotionLabel className="line">{p.title}</MotionLabel>
         </Link>
       ))}
       <dialog
@@ -70,7 +69,7 @@ export default function Home() {
         }}
       >
         <div>
-          <button onClick={() => panel.current.close()}>/　Close</button>
+          <button onClick={() => panel.current.close()}><MotionLabel>/　Close</MotionLabel></button>
           {(menu === 'Archive'
             ? nav.slice(0, 2)
             : [...nav.slice(2), { to: '/contact', label: 'Contact' }]

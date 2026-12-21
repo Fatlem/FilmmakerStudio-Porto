@@ -5,12 +5,12 @@ export function previewFor(p) {
   return p.preview || (source?.type === 'file' && source.src) || '';
 }
 
-export default function Preview({ src }) {
+export default function Preview({ src, enabled = true }) {
   const ref = useRef(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const video = ref.current;
-    if (!src || prefersReducedMotion()) return;
+    if (!enabled || !src || prefersReducedMotion()) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         if (!video.src) video.src = src;
@@ -22,12 +22,12 @@ export default function Preview({ src }) {
       observer.disconnect();
       video.pause();
     };
-  }, [src]);
+  }, [src, enabled]);
   if (!src) return null;
   return (
     <video
       ref={ref}
-      className={ready ? 'preview lit' : 'preview'}
+      className={ready && enabled ? 'preview lit' : 'preview'}
       muted
       playsInline
       loop

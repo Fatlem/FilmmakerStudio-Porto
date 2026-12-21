@@ -1,3 +1,4 @@
+import MotionLabel from './MotionLabel.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getProject, sectionOf } from '../content/projects.js';
@@ -60,7 +61,7 @@ export default function Header() {
       </nav>
       <Link className="clock" to="/contact">Contact</Link>
       <button ref={button} type="button" className="menu-btn" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
-        {open ? 'Close' : 'Menu'}
+        <MotionLabel>{open ? 'Close' : 'Menu'}</MotionLabel>
       </button>
       <div id="menu" ref={panel} className={`menu ${open ? 'is-open' : ''}`} inert={!open}>
         <nav aria-label="Menu">

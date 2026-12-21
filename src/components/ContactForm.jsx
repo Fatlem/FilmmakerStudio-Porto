@@ -1,3 +1,4 @@
+import MotionLabel from './MotionLabel.jsx';
 import { useRef, useState } from 'react';
 import { site } from '../content/site.js';
 import { isPlaceholder } from '../lib/utils.js';
@@ -74,11 +75,11 @@ export default function ContactForm() {
       <input ref={trap} className="trap" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
       <div className="form-end">
-        <button type="submit" className="btn" disabled={status.kind === 'sending'}>{status.kind === 'sending' ? 'Sending' : 'Submit'}</button>
+        <button type="submit" className="btn" disabled={status.kind === 'sending'}><MotionLabel>{status.kind === 'sending' ? 'Sending' : 'Submit'}</MotionLabel></button>
         <div className={`form-status ${status.kind}`} role="status">
           {status.kind === 'ok' && <p>Pesan terkirim. Terima kasih, balasannya akan masuk ke emailmu.</p>}
-          {status.kind === 'error' && <p>Pesan gagal terkirim. Isianmu masih tersimpan di sini, coba kirim lagi.{mail && <> Atau <a className="line" href={mail}>kirim lewat email</a>.</>}</p>}
-          {status.kind === 'off' && <p>Pesan belum terkirim karena pengiriman form belum diaktifkan di situs ini.{mail && <> Kamu bisa <a className="line" href={mail}>mengirimnya lewat email</a>.</>}</p>}
+          {status.kind === 'error' && <p>Pesan gagal terkirim. Isianmu masih tersimpan di sini, coba kirim lagi.{mail && <> Atau <a className="line" href={mail}><MotionLabel>kirim lewat email</MotionLabel></a>.</>}</p>}
+          {status.kind === 'off' && <p>Pesan belum terkirim karena pengiriman form belum diaktifkan di situs ini.{mail && <> Kamu bisa <a className="line" href={mail}><MotionLabel>mengirimnya lewat email</MotionLabel></a>.</>}</p>}
         </div>
       </div>
     </form>
