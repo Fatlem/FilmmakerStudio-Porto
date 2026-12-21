@@ -16,7 +16,7 @@ export default function Link({ to, onClick, children, ...rest }) {
         if (pathname !== to) go(to);
       }}
     >
-      {children}
+      {typeof children === 'string' ? <span className="motion-label">{children}</span> : children}
     </a>
   );
 }

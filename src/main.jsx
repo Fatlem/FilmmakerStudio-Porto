@@ -44,7 +44,7 @@ try {
       <h1 className="serif">Proyektornya macet sebentar.</h1>
       <p>Isi situs belum bisa dimuat. Periksa koneksi internetmu, lalu coba lagi.</p>
       <button type="button" className="btn" onClick={() => window.location.reload()}>
-        Coba lagi
+        <span className="motion-label">Coba lagi</span>
       </button>
     </div>,
   );

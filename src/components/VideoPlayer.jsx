@@ -14,7 +14,7 @@ export default function VideoPlayer({ url, poster, title }) {
         <>
           <Still src={poster} alt="" sizes="100vw" />
           {v
-            ? <button type="button" className="play" onClick={() => setPlay(true)} aria-label={`Putar ${title}`}><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor" /></svg>Play film</button>
+            ? <button type="button" className="play" onClick={() => setPlay(true)} aria-label={`Putar ${title}`}><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor" /></svg><span className="motion-label">Play film</span></button>
             : <p className="play is-empty">Video belum tersedia</p>}
         </>
       )}

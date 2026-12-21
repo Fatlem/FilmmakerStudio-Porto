@@ -74,11 +74,11 @@ export default function ContactForm() {
       <input ref={trap} className="trap" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
       <div className="form-end">
-        <button type="submit" className="btn" disabled={status.kind === 'sending'}>{status.kind === 'sending' ? 'Sending' : 'Submit'}</button>
+        <button type="submit" className="btn" disabled={status.kind === 'sending'}><span className="motion-label">{status.kind === 'sending' ? 'Sending' : 'Submit'}</span></button>
         <div className={`form-status ${status.kind}`} role="status">
           {status.kind === 'ok' && <p>Pesan terkirim. Terima kasih, balasannya akan masuk ke emailmu.</p>}
-          {status.kind === 'error' && <p>Pesan gagal terkirim. Isianmu masih tersimpan di sini, coba kirim lagi.{mail && <> Atau <a className="line" href={mail}>kirim lewat email</a>.</>}</p>}
-          {status.kind === 'off' && <p>Pesan belum terkirim karena pengiriman form belum diaktifkan di situs ini.{mail && <> Kamu bisa <a className="line" href={mail}>mengirimnya lewat email</a>.</>}</p>}
+          {status.kind === 'error' && <p>Pesan gagal terkirim. Isianmu masih tersimpan di sini, coba kirim lagi.{mail && <> Atau <a className="line" href={mail}><span className="motion-label">kirim lewat email</span></a>.</>}</p>}
+          {status.kind === 'off' && <p>Pesan belum terkirim karena pengiriman form belum diaktifkan di situs ini.{mail && <> Kamu bisa <a className="line" href={mail}><span className="motion-label">mengirimnya lewat email</span></a>.</>}</p>}
         </div>
       </div>
     </form>

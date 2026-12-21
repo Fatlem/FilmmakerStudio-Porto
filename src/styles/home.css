@@ -195,7 +195,7 @@
   }
 }
 
-.motion-label { display:inline-block; }
+
 @media(prefers-reduced-motion:no-preference){
  body:has(#intro:not(.finished)) .screening :is(.mast,.floating){opacity:0}
  .screening :is(.mast,.floating){transition:opacity .62s var(--delay,0ms) ease}

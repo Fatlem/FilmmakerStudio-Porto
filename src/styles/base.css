@@ -34,6 +34,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .sr, .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; left: var(--pad); top: -80px; z-index: 200; background: var(--text); color: var(--bg); padding: 12px 18px; }
 .skip:focus { top: 12px; }
+.motion-label { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
 .line { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease); padding-bottom: 2px; }
 .line:hover, .line[aria-current], .line:focus-visible { background-size: 100% 1px; }
 

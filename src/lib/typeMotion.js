@@ -13,13 +13,19 @@ export function revealName(container, name) {
 }
 
 export function installTypeMotion() {
-  const selector =
-    '.mast a,.mast button,.floating,.screening dialog a,.screening dialog button,.header a,.header button,.film-tile h2 a,.footer a';
+  const selector = 'a[href],button:not(:disabled),[role="button"],summary';
+  const running = new WeakMap();
   function animate(event) {
     if (reduce.matches) return;
     const link = event.target.closest(selector);
     if (!link || link.contains(event.relatedTarget)) return;
-    const label = link.querySelector('.motion-label') || link;
+    // Cover and title share a destination. Animate the title, never the poster.
+    const label = link.matches('.cover-link')
+      ? link.closest('.film-tile')?.querySelector('h2 .motion-label')
+      : link.querySelector('.motion-label') || link;
+    if (!label?.textContent.trim() || (label === link && link.querySelector('img,video,svg'))) return;
+    if (event.type === 'focusin' && !link.matches(':focus-visible')) return;
+    running.get(label)?.cancel();
     const click = event.type === 'click';
     const frames = click
       ? [
@@ -34,7 +40,7 @@ export function installTypeMotion() {
           { filter: 'blur(3px)', opacity: 0, translate: '-0.24em 0', offset: 0.37 },
           { filter: 'blur(0)', opacity: 1, translate: '0 0' },
         ];
-    label.animate(frames, { duration: click ? 600 : 780, easing: 'cubic-bezier(.35,.1,.22,1)' });
+    running.set(label, label.animate(frames, { duration: click ? 600 : 780, easing: 'cubic-bezier(.35,.1,.22,1)' }));
   }
   for (const type of ['pointerover', 'focusin', 'click']) document.addEventListener(type, animate, true);
 }
