@@ -6,7 +6,7 @@ export function revealName(container, name) {
     ...letters.map((char, i) => {
       const el = document.createElement('i');
       el.textContent = char === ' ' ? '\u00a0' : char;
-      el.style.animationDelay = (i / letters.length) * 610 + 'ms';
+      el.style.animationDelay = (i / Math.max(1, letters.length - 1)) * 1220 + 'ms';
       return el;
     }),
   );
@@ -24,15 +24,17 @@ export function installTypeMotion() {
     const frames = click
       ? [
           { opacity: 1, filter: 'blur(0)', translate: '0 0' },
-          { opacity: 0.18, filter: 'blur(5px)', translate: '0 -0.28em', offset: 0.58 },
+          { opacity: 0, filter: 'blur(5px)', translate: '0.32em 0', offset: 0.43 },
+          { opacity: 0, filter: 'blur(5px)', translate: '-0.32em 0', offset: 0.44 },
           { opacity: 1, filter: 'blur(0)', translate: '0 0' },
         ]
       : [
           { filter: 'blur(0)', opacity: 1, translate: '0 0' },
-          { filter: 'blur(3px)', opacity: 0.48, translate: '0 -0.13em', offset: 0.32 },
+          { filter: 'blur(3px)', opacity: 0, translate: '0.24em 0', offset: 0.36 },
+          { filter: 'blur(3px)', opacity: 0, translate: '-0.24em 0', offset: 0.37 },
           { filter: 'blur(0)', opacity: 1, translate: '0 0' },
         ];
-    label.animate(frames, { duration: click ? 420 : 530, easing: 'cubic-bezier(.25,.65,.3,1)' });
+    label.animate(frames, { duration: click ? 600 : 780, easing: 'cubic-bezier(.35,.1,.22,1)' });
   }
   for (const type of ['pointerover', 'focusin', 'click']) document.addEventListener(type, animate, true);
 }
