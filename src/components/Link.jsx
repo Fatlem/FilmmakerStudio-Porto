@@ -1,3 +1,4 @@
+import MotionLabel from './MotionLabel.jsx';
 import { useHref, useLocation } from 'react-router-dom';
 import { useMotion } from './Motion.jsx';
 
@@ -13,10 +14,14 @@ export default function Link({ to, onClick, children, ...rest }) {
         onClick?.(e);
         if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        if (pathname !== to) go(to);
+        if (pathname !== to) {
+          const link = e.currentTarget;
+          const title = link.dataset.title || link.querySelector('[data-title]')?.dataset.title || link.getAttribute('aria-label');
+          go(to, title);
+        }
       }}
     >
-      {typeof children === 'string' ? <span className="motion-label">{children}</span> : children}
+      {typeof children === 'string' ? <MotionLabel>{children}</MotionLabel> : children}
     </a>
   );
 }

@@ -1,3 +1,4 @@
+import MotionLabel from './MotionLabel.jsx';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import Lenis from 'lenis';
@@ -6,17 +7,19 @@ import { clamp, prefersReducedMotion } from '../lib/utils.js';
 
 /**
  * Smooth scroll, transisi halaman, dan reveal saat scroll.
- * Transisi: dua bidang hitam menutup seperti gerbang proyektor, lalu membuka.
+ * Judul tetap terlihat selama halaman tujuan dimuat.
  */
 const Ctx = createContext(null);
 export const useMotion = () => useContext(Ctx);
 const CLOSE = 420;
+const REVEAL = 1320;
 
 export function MotionProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const type = useNavigationType();
   const [gate, setGate] = useState('open');
+  const [title, setTitle] = useState('');
   const lenis = useRef(null);
   const positions = useRef(new Map());
   const first = useRef(true);
@@ -30,9 +33,10 @@ export function MotionProvider({ children }) {
     return () => { l.destroy(); lenis.current = null; };
   }, []);
 
-  const go = useCallback((to) => {
+  const go = useCallback((to, label) => {
     if (prefersReducedMotion()) { navigate(to); return; }
     clearTimeout(timer.current);
+    setTitle(label || '');
     setGate('closed');
     timer.current = setTimeout(() => navigate(to), CLOSE);
   }, [navigate]);
@@ -57,7 +61,8 @@ export function MotionProvider({ children }) {
     window.scrollTo(0, y);
     if (first.current) { first.current = false; return undefined; }
     document.getElementById('main')?.focus({ preventScroll: true });
-    const t = setTimeout(() => setGate('open'), 60);
+    clearTimeout(timer.current);
+    const t = setTimeout(() => setGate('open'), type === 'POP' || !title ? 60 : REVEAL);
     return () => clearTimeout(t);
   }, [location.pathname]); // eslint-disable-line
 
@@ -67,7 +72,7 @@ export function MotionProvider({ children }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div className={`gate ${gate}`} aria-hidden="true"><i /><i /></div>
+      <div className={`gate ${gate}`} aria-hidden="true" onTransitionEnd={e => { if (e.target === e.currentTarget && gate === 'open') setTitle(''); }}>{title && <MotionLabel key={title}>{title}</MotionLabel>}</div>
     </Ctx.Provider>
   );
 }

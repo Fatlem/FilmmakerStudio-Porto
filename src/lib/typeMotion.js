@@ -24,9 +24,9 @@ export function installTypeMotion() {
     const label = link.matches('.cover-link')
       ? link.closest('.film-tile')?.querySelector('h2 .motion-label')
       : link.querySelector('.motion-label');
-    if (!label) return;
+    if (!label || !label.dataset.title) return;
     clearTimeout(timers.get(label));
     label.classList.add('pressed');
-    timers.set(label, setTimeout(() => label.classList.remove('pressed'), 210));
+    timers.set(label, setTimeout(() => label.classList.remove('pressed'), 1050));
   }, true);
 }

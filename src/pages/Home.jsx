@@ -1,3 +1,4 @@
+import MotionLabel from '../components/MotionLabel.jsx';
 import { useState, useRef } from 'react';
 import { projects } from '../content/projects';
 import { nav, site } from '../content/site';
@@ -40,10 +41,10 @@ export default function Home() {
       <nav className="mast" aria-label="Menu utama">
         <Link to="/">{site.brand}</Link>
         <button onClick={() => open('About')} aria-haspopup="dialog">
-          <span className="motion-label">About</span>
+          <MotionLabel>About</MotionLabel>
         </button>
         <button onClick={() => open('Archive')} aria-haspopup="dialog">
-          <span className="motion-label">Archive</span>
+          <MotionLabel>Archive</MotionLabel>
         </button>
       </nav>
       <h1 data-enter>{site.name || site.brand}</h1>
@@ -57,7 +58,7 @@ export default function Home() {
           onPointerEnter={(e) => { if (e.pointerType !== "touch") setActive(i); }}
           onPointerLeave={() => setActive(null)}
         >
-          <span className="line motion-label">{p.title}</span>
+          <MotionLabel className="line">{p.title}</MotionLabel>
         </Link>
       ))}
       <dialog
@@ -68,7 +69,7 @@ export default function Home() {
         }}
       >
         <div>
-          <button onClick={() => panel.current.close()}><span className="motion-label">/　Close</span></button>
+          <button onClick={() => panel.current.close()}><MotionLabel>/　Close</MotionLabel></button>
           {(menu === 'Archive'
             ? nav.slice(0, 2)
             : [...nav.slice(2), { to: '/contact', label: 'Contact' }]
