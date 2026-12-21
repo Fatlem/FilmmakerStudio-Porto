@@ -51,7 +51,7 @@ try {
 } finally {
   const delay = matchMedia('(prefers-reduced-motion: reduce)').matches
     ? 0
-    : Math.max(0, 1720 - (performance.now() - start));
+    : Math.max(0, 2550 - (performance.now() - start));
   setTimeout(() => {
     intro.classList.add('finished');
     setTimeout(() => intro.remove(), 650);
