@@ -26,7 +26,7 @@
   overflow: hidden;
 }
 .backdrop .still,
-.backdrop video {
+.backdrop video.preview {
   opacity: 0;
   transition: opacity 0.68s ease;
 }
@@ -64,9 +64,7 @@
   content: '/';
   margin-right: 0.9em;
 }
-.mast > *:hover {
-  opacity: 0.65;
-}
+
 .screening h1 {
   font: 400 min(5.3vw, 11vh)/0.98 var(--serif);
   text-transform: none;
@@ -118,7 +116,9 @@
 .screening dialog {
   color: #141413;
   text-shadow: none;
-  padding: 0;
+  padding: 18px;
+  overflow: visible;
+  max-height: none;
   border: none;
   background: none;
   width: min(90vw, 820px);
@@ -126,7 +126,7 @@
 }
 .screening dialog::backdrop {
   background: #fff;
-  backdrop-filter: blur(14px);
+
 }
 .screening dialog button {
   padding: 16px;
@@ -135,13 +135,11 @@
 .screening dialog a {
   display: block;
   text-transform: none;
-  font: 400 clamp(48px, 7vw, 112px)/1.17 var(--serif);
+  font: 400 min(clamp(42px, 7vw, 112px), 16dvh, 15vw)/1.17 var(--serif);
   letter-spacing: -0.04em;
   transition: opacity 0.3s;
 }
-.screening dialog a:hover {
-  opacity: 0.6;
-}
+
 @media (max-width: 700px) and (orientation: portrait) {
   .screening {
     font-size: 11px;
@@ -199,8 +197,33 @@
 @media(prefers-reduced-motion:no-preference){
  body:has(#intro:not(.finished)) .screening :is(.mast,.floating){opacity:0}
  .screening :is(.mast,.floating){transition:opacity .62s var(--delay,0ms) ease}
- .screening dialog[open]::backdrop{animation:fade .35s ease both}
- .screening:has(.floating:hover) .floating:not(:hover,:focus-visible){opacity:.64;transition-delay:0s}
+
+ .screening:has(.floating:hover) .floating:not(:hover,:focus-visible){opacity:.76;transition-delay:0s}
  .screening h1{transition:filter .48s ease,opacity .48s ease}
- .screening:has(.floating:is(:hover,:focus-visible)) h1{filter:blur(2px);opacity:.65}
+ .screening:has(.floating:is(:hover,:focus-visible)) h1{filter:blur(.65px);opacity:.84}
+}
+
+.backdrop video.preview.lit { opacity: 1; }
+.screening dialog {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .34s ease, transform .46s var(--ease), display .38s allow-discrete, overlay .38s allow-discrete;
+}
+.screening dialog[open] { opacity: 1; transform: none; }
+.screening dialog::backdrop {
+  opacity: 0;
+  transition: opacity .38s ease, display .38s allow-discrete, overlay .38s allow-discrete;
+}
+.screening dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  .screening dialog[open] { opacity: 0; transform: translateY(8px); }
+  .screening dialog[open]::backdrop { opacity: 0; }
+}
+body:has(.gate.closed) .screening dialog[open] { opacity: 0; }
+@media (prefers-reduced-motion:reduce) {
+  .screening dialog::backdrop { transition: none; }
+}
+@media (max-height: 420px) {
+  .screening dialog { padding-block: 4px; }
+  .screening dialog button { margin-bottom: 2px; padding: 10px; }
 }

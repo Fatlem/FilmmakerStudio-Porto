@@ -162,3 +162,35 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #intro.finished { opacity: 0; }
 @media (max-width: 700px) and (orientation: portrait) { #intro span { font-size: 11.6vw; } }
 @media (prefers-reduced-motion: reduce) { #intro { display: none; } }
+
+/* Keep the hit area fixed while the label moves. */
+.motion-label {
+  transition: translate .58s cubic-bezier(.22,.7,.26,1), opacity .48s ease, filter .48s ease;
+}
+:is(.header,.mast,.film-tile h2) .motion-label {
+  background: linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;
+  transition-property: translate, opacity, filter, background-size;
+  transition-duration: .58s, .48s, .48s, .55s;
+}
+.header [aria-current] .motion-label,
+:is(.header,.mast) :is(a,button):is(:hover,:focus-visible) .motion-label,
+.film-tile:is(:hover,:focus-within) h2 .motion-label { background-size:100% 1px; }
+
+@media (prefers-reduced-motion:no-preference) {
+  :is(a,button):focus-visible .motion-label { translate: min(.14em, 6px) 0; }
+  @media (hover:hover) {
+    :is(a,button):hover .motion-label,
+    .film-tile:hover h2 .motion-label {
+      translate: min(.14em, 6px) 0;
+      opacity: .88;
+    }
+  }
+  :is(a,button):is(:active, :hover, :focus-visible) .motion-label.pressed,
+  :is(a,button):active .motion-label,
+  .motion-label.pressed {
+    translate: min(.23em, 9px) 0;
+    opacity: .75;
+    filter: blur(.45px);
+    transition-duration: .18s;
+  }
+}

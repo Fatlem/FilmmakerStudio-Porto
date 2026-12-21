@@ -60,7 +60,7 @@ export default function Header() {
       </nav>
       <Link className="clock" to="/contact">Contact</Link>
       <button ref={button} type="button" className="menu-btn" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
-        {open ? 'Close' : 'Menu'}
+        <span className="motion-label">{open ? 'Close' : 'Menu'}</span>
       </button>
       <div id="menu" ref={panel} className={`menu ${open ? 'is-open' : ''}`} inert={!open}>
         <nav aria-label="Menu">

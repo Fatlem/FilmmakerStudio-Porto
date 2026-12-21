@@ -35,7 +35,7 @@ export default function Lightbox({ images, title, at, onChange }) {
             <span>{at + 1} / {images.length}</span>
             <button type="button" onClick={() => move(-1)} aria-label="Still sebelumnya"><Arrow flip /></button>
             <button type="button" onClick={() => move(1)} aria-label="Still berikutnya"><Arrow /></button>
-            <button type="button" onClick={() => onChange(null)}>Close</button>
+            <button type="button" onClick={() => onChange(null)}><span className="motion-label">Close</span></button>
           </div>
         </>
       )}
