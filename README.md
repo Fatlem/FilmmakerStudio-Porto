@@ -76,3 +76,9 @@ src/
   styles/       base.css, home.css, pages.css
 studio/         halaman admin /studio dan skema kontennya
 ```
+
+## Deployment Vercel
+
+Di Vercel, situs membaca konten terbit melalui `/api/content`. Bila permintaan gagal, situs memakai cache pengunjung atau `/published.json` dari build. Snapshot hanya berisi hasil kueri publik, tanpa draf. Perubahan yang diterbitkan setelah build memerlukan API aktif atau build baru agar muncul pada kunjungan pertama.
+
+Akses editor tetap memerlukan izin Sanity. Untuk domain produksi, daftarkan `https://filmmakerstudio-porto.vercel.app` dengan Allow credentials di pengaturan CORS proyek Sanity. Jangan masukkan path /studio ke origin.

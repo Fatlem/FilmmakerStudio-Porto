@@ -3,7 +3,7 @@ import { setAwards } from '../content/awards.js';
 import { setProjects } from '../content/projects.js';
 import { setSite, site } from '../content/site.js';
 import { cms } from './config.js';
-import { SITE_QUERY } from './query.js';
+import { readPublished } from './published.js';
 
 const CACHE = `fp-cms-${cms.projectId}-${cms.dataset}`;
 const round = Math.round;
@@ -78,25 +78,29 @@ export function applyContent(d) {
   }));
 }
 
-async function request() {
-  const url = `https://${cms.projectId}.apicdn.sanity.io/v${cms.apiVersion}/data/query/${cms.dataset}?perspective=published&query=${encodeURIComponent(SITE_QUERY)}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-  if (!res.ok) throw new Error(`CMS ${res.status}`);
-  return (await res.json()).result;
+async function localContent(path) {
+  const response = await fetch(path, { signal: AbortSignal.timeout(5500) });
+  if (!response.ok) throw new Error(`Content ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data?.films)) throw new Error('Invalid portfolio');
+  return data;
 }
 
-/** Ambil konten terbaru. Kalau CMS sedang tidak terjangkau, pakai salinan kunjungan terakhir. */
 export async function loadContent() {
   if (!cms.enabled) return;
-  let data;
   try {
-    data = await request().catch(request); // satu kali coba ulang
-    try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch { /* penyimpanan diblokir */ }
-  } catch (err) {
-    let saved = null;
-    try { saved = localStorage.getItem(CACHE); } catch { /* penyimpanan diblokir */ }
-    if (!saved) throw err;
-    data = JSON.parse(saved);
+    const data = import.meta.env.VERCEL_BUILD
+      ? await localContent('/api/content')
+      : await readPublished(cms);
+    applyContent(data);
+    try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch { /* storage disabled */ }
+    return;
+  } catch (error) {
+    console.warn('CMS tidak tersedia', error.message);
   }
-  applyContent(data);
+  try {
+    const saved = JSON.parse(localStorage.getItem(CACHE));
+    if (Array.isArray(saved?.films)) return applyContent(saved);
+  } catch { /* cache missing or corrupted */ }
+  applyContent(await localContent('/published.json'));
 }
