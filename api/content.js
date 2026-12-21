@@ -1,4 +1,4 @@
-import { get, put } from '@vercel/blob';
+import { get, head, put } from '@vercel/blob';
 import { authenticated, initial, publication } from '../server/core.js';
 const path = 'portfolio/content.json';
 export default async function handler(req, res) {
@@ -8,6 +8,9 @@ export default async function handler(req, res) {
   if (write && !authenticated(req, process.env.STUDIO_HASH))
     return res.status(401).json({ error: 'Kata sandi salah.' });
   try {
+    // Take the storage ETag before reading the document. CDN response headers
+    // can describe a compressed representation rather than the stored file.
+    const meta = write && !req.body?.login && req.body?.revision !== 'initial' ? await head(path) : null;
     const blob = await get(path, { access: 'public', useCache: false });
     const current = blob ? await new Response(blob.stream).json() : initial();
     if (!write || req.body?.login) return res.status(200).json(current);
@@ -21,8 +24,8 @@ export default async function handler(req, res) {
       access: 'public',
       contentType: 'application/json',
       addRandomSuffix: false,
-      allowOverwrite: !!blob,
-      ...(blob ? { ifMatch: blob.blob.etag } : {}),
+      allowOverwrite: !!meta,
+      ...(meta ? { ifMatch: meta.etag } : {}),
     });
     return res.status(200).json(next);
   } catch (e) {
