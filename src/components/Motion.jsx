@@ -12,7 +12,8 @@ import { clamp, prefersReducedMotion } from '../lib/utils.js';
 const Ctx = createContext(null);
 export const useMotion = () => useContext(Ctx);
 const CLOSE = 420;
-const REVEAL = 1320;
+const REVEAL = 1650;
+const SOFT = 260;
 
 export function MotionProvider({ children }) {
   const navigate = useNavigate();
@@ -24,6 +25,9 @@ export function MotionProvider({ children }) {
   const positions = useRef(new Map());
   const first = useRef(true);
   const timer = useRef(0);
+  const soft = useRef(false);
+  // halaman terakhir di luar film, tujuan tombol Close
+  const origin = useRef('/');
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -33,12 +37,13 @@ export function MotionProvider({ children }) {
     return () => { l.destroy(); lenis.current = null; };
   }, []);
 
-  const go = useCallback((to, label) => {
+  const go = useCallback((to, label, gentle = false) => {
     if (prefersReducedMotion()) { navigate(to); return; }
     clearTimeout(timer.current);
-    setTitle(label || '');
+    soft.current = gentle;
+    setTitle(gentle ? '' : label || '');
     setGate('closed');
-    timer.current = setTimeout(() => navigate(to), CLOSE);
+    timer.current = setTimeout(() => navigate(to), gentle ? SOFT : CLOSE);
   }, [navigate]);
 
   const lock = useCallback((on) => {
@@ -59,15 +64,24 @@ export function MotionProvider({ children }) {
     lenis.current?.resize();
     if (lenis.current) lenis.current.scrollTo(y, { immediate: true, force: true });
     window.scrollTo(0, y);
+    if (!location.pathname.startsWith('/portfolio/')) origin.current = location.pathname;
     if (first.current) { first.current = false; return undefined; }
     document.getElementById('main')?.focus({ preventScroll: true });
     clearTimeout(timer.current);
+    // kembali: halaman muncul dari blur ke tajam sambil layar terang lagi
+    if (soft.current) {
+      soft.current = false;
+      document.getElementById('main')?.animate(
+        [{ filter: 'blur(14px)', transform: 'translateY(14px)' }, { filter: 'blur(0)', transform: 'none' }],
+        { duration: 900, easing: 'cubic-bezier(.2, .7, .1, 1)' },
+      );
+    }
     const t = setTimeout(() => setGate('open'), type === 'POP' || !title ? 60 : REVEAL);
     return () => clearTimeout(t);
   }, [location.pathname]); // eslint-disable-line
 
   useReveal(location.pathname);
-  const value = useMemo(() => ({ go, lock }), [go, lock]);
+  const value = useMemo(() => ({ go, lock, origin }), [go, lock]);
 
   return (
     <Ctx.Provider value={value}>

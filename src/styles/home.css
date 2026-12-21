@@ -6,8 +6,9 @@
   display: grid;
   place-items: center;
   color: #f8f7f3;
-  font: 700 clamp(12px, 0.81vw, 18px)/1.1 var(--sans);
+  font: 700 clamp(11px, .7vw, 16px)/1.1 var(--sans);
   letter-spacing: -0.035em;
+  word-spacing: 0.12em;
   text-transform: uppercase;
   text-shadow: 0 1px 9px #0009;
 }
@@ -46,7 +47,7 @@
   height: clamp(44px, 2.6vw, 76px);
 }
 .mast button,
-.screening dialog button {
+.mast-menu button {
   text-transform: inherit;
   letter-spacing: inherit;
   text-shadow: inherit;
@@ -74,7 +75,6 @@
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  animation: fade 1s ease both;
 }
 .floating {
   width: max-content;
@@ -110,11 +110,8 @@
   top: 67%;
   max-width: 23%;
 }
-.floating:hover .line {
-  background-size: 100% 1px;
-}
-.screening dialog {
-  color: #141413;
+.mast-menu {
+  color: var(--text);
   text-shadow: none;
   padding: 18px;
   overflow: visible;
@@ -124,15 +121,15 @@
   width: min(90vw, 820px);
   text-align: center;
 }
-.screening dialog::backdrop {
-  background: #fff;
+.mast-menu::backdrop {
+  background: var(--bg);
 
 }
-.screening dialog button {
+.mast-menu button {
   padding: 16px;
   margin-bottom: 28px;
 }
-.screening dialog a {
+.mast-menu a {
   display: block;
   text-transform: none;
   font: 400 min(clamp(42px, 7vw, 112px), 16dvh, 15vw)/1.17 var(--serif);
@@ -200,30 +197,151 @@
 
  .screening:has(.floating:hover) .floating:not(:hover,:focus-visible){opacity:.76;transition-delay:0s}
  .screening h1{transition:filter .48s ease,opacity .48s ease}
+ .screening:has(.floating.is-picked) .floating:not(.is-picked,:hover,:focus-visible){opacity:.45;transition-delay:0s}
+ .floating.is-picked .letter-run{display:inline-block;animation:label-in .75s ease-out}
  .screening:has(.floating:is(:hover,:focus-visible)) h1{filter:blur(.65px);opacity:.84}
 }
 
 .backdrop video.preview.lit { opacity: 1; }
-.screening dialog {
+@keyframes label-in {
+  from { mask: linear-gradient(90deg, #000 33%, #0000 66%) 100% 0 / 300% 100%; filter: blur(4px); }
+  to { mask: linear-gradient(90deg, #000 33%, #0000 66%) 0 0 / 300% 100%; filter: blur(0); }
+}
+.mast-menu {
   opacity: 0;
   transform: translateY(8px);
   transition: opacity .34s ease, transform .46s var(--ease), display .38s allow-discrete, overlay .38s allow-discrete;
 }
-.screening dialog[open] { opacity: 1; transform: none; }
-.screening dialog::backdrop {
+.mast-menu[open] { opacity: 1; transform: none; }
+.mast-menu::backdrop {
   opacity: 0;
   transition: opacity .38s ease, display .38s allow-discrete, overlay .38s allow-discrete;
 }
-.screening dialog[open]::backdrop { opacity: 1; }
+.mast-menu[open]::backdrop { opacity: 1; }
 @starting-style {
-  .screening dialog[open] { opacity: 0; transform: translateY(8px); }
-  .screening dialog[open]::backdrop { opacity: 0; }
+  .mast-menu[open] { opacity: 0; transform: translateY(8px); }
+  .mast-menu[open]::backdrop { opacity: 0; }
 }
-body:has(.gate.closed) .screening dialog[open] { opacity: 0; }
+body:has(.gate.closed) .mast-menu[open],
+body:has(.gate.closed) .mast-menu[open]::backdrop { opacity: 0; }
 @media (prefers-reduced-motion:reduce) {
-  .screening dialog::backdrop { transition: none; }
+  .mast-menu::backdrop { transition: none; }
 }
 @media (max-height: 420px) {
-  .screening dialog { padding-block: 4px; }
-  .screening dialog button { margin-bottom: 2px; padding: 10px; }
+  .mast-menu { padding-block: 4px; }
+  .mast-menu button { margin-bottom: 2px; padding: 10px; }
+}
+
+/* Halaman film */
+.film-step {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 14px 0;
+}
+.film-close {
+  position: absolute;
+  top: clamp(44px, 2.6vw, 76px);
+  right: 1%;
+  padding: 14px 0;
+}
+.film-close:before {
+  content: '✕';
+  margin-right: 0.7em;
+}
+.film-step.is-prev { left: 1%; }
+.film-step.is-next { right: 1%; }
+.film-controls {
+  position: absolute;
+  inset: auto 1% 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: clamp(48px, 3vw, 76px);
+}
+.film-controls button {
+  text-transform: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  padding: 14px 0;
+}
+.film-controls button:before,
+.film-info h2:before {
+  content: '/';
+  margin-right: 0.9em;
+}
+.film-controls .film-info-open {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.film-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #ffffff40;
+}
+.film-progress span {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
+.film-progress input {
+  position: absolute;
+  inset: -10px 0 auto;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.film-progress:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 4px; }
+.screening:not(:has(.floating)) :focus-visible { outline-color: currentColor; }
+/* Info: film, judul dan navigasi memburam jadi latar */
+.film-player { overflow: hidden; background: var(--bg); }
+.film-player :is(.backdrop, h1, .film-step, .film-close) { transition: filter .6s ease, opacity .6s ease; }
+.film-player.is-info .backdrop { filter: blur(38px) brightness(.62); }
+.film-player.is-info h1 { filter: blur(24px); opacity: .4; }
+.film-player.is-info .film-step { filter: blur(14px); opacity: .2; }
+.film-player.is-info .film-close { opacity: 0; }
+.film-player.is-info .film-progress { visibility: hidden; }
+.film-controls button { transition: opacity .3s; }
+.film-controls button:disabled { opacity: .25; cursor: default; }
+.film-info {
+  position: absolute;
+  inset: clamp(48px, 3vw, 76px) 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px 12vw;
+  padding: clamp(20px, 2.6vw, 56px) 5.6vw clamp(24px, 3.4vw, 72px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  animation: fade .6s ease both;
+}
+.film-info-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+}
+.film-info > section { align-self: end; }
+.film-info h2 { font-size: inherit; margin-bottom: clamp(24px, 3vw, 60px); }
+.film-info p { max-width: 46ch; line-height: 1.2; }
+.film-info p + p { margin-top: 1.6em; }
+.film-info a { text-decoration: underline; text-underline-offset: 3px; }
+.film-info dl > div { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; line-height: 1.2; }
+.film-info .ph { color: inherit; opacity: .6; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .film-controls { inset-inline: 14px; }
+  .film-info { display: flex; flex-direction: column; padding-inline: 14px; }
+  .film-info-main { justify-content: flex-start; }
+  .film-info > section { align-self: stretch; }
+  .film-step { top: 62%; }
+  .film-close { top: 50px; right: 14px; }
+  .film-step.is-prev { left: 14px; }
+  .film-step.is-next { right: 14px; }
 }

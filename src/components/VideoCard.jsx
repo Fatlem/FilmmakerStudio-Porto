@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { detailPath } from '../content/projects.js';
 import { parseVideo } from '../lib/utils.js';
 import Link from './Link.jsx';
 import Preview, { previewFor } from './Preview';
@@ -116,11 +117,11 @@ export default function VideoCard({ p, playing, onPlay, onStop, onStills, sizes 
           )}
         </div>
         {!playing && (
-          <Link className="cover-link" to={'/portfolio/' + p.slug} aria-label={p.title} tabIndex={-1} />
+          <Link className="cover-link" to={detailPath(p)} aria-label={p.title} tabIndex={-1} />
         )}
       </article>
       <h2>
-        <Link to={'/portfolio/' + p.slug}>{p.title}</Link>
+        <Link to={detailPath(p)}>{p.title}</Link>
       </h2>
       <p>{[p.category, p.year !== '20XX' && p.year].filter(Boolean).join(' · ')}</p>
     </div>

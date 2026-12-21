@@ -2,8 +2,8 @@ import MotionLabel from './MotionLabel.jsx';
 import { useHref, useLocation } from 'react-router-dom';
 import { useMotion } from './Motion.jsx';
 
-/** Tautan internal yang melewati transisi gerbang. Ctrl/klik tengah tetap normal. */
-export default function Link({ to, onClick, children, ...rest }) {
+/** Tautan internal yang melewati transisi gerbang. `soft` memakai versi singkat tanpa judul. Ctrl/klik tengah tetap normal. */
+export default function Link({ to, onClick, soft = false, children, ...rest }) {
   const href = useHref(to);
   const { go } = useMotion();
   const { pathname } = useLocation();
@@ -17,7 +17,7 @@ export default function Link({ to, onClick, children, ...rest }) {
         if (pathname !== to) {
           const link = e.currentTarget;
           const title = link.dataset.title || link.querySelector('[data-title]')?.dataset.title || link.getAttribute('aria-label');
-          go(to, title);
+          go(to, title, soft);
         }
       }}
     >

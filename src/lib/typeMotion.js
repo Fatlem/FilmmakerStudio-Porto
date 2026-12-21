@@ -12,21 +12,29 @@ export function revealName(container, name) {
   );
 }
 
+/** Teks tautan dan tombol disapu blur dari kiri ke kanan, seperti nama di pembuka. */
+const SWEEP = 1450;
 export function installTypeMotion() {
   const selector = 'a[href],button:not(:disabled),[role="button"],summary';
-  // Keep the press state long enough for a quick tap. CSS transitions
-  // interpolate from the current hover position even on repeated clicks.
-  const timers = new WeakMap();
-  document.addEventListener('click', (event) => {
+  // Satu sapuan selalu selesai, juga saat kursor sudah pergi, supaya tidak patah.
+  const running = new WeakSet();
+  const sweep = (target) => {
     if (reduce.matches) return;
-    const link = event.target.closest(selector);
+    const link = target.closest?.(selector);
     if (!link) return;
-    const label = link.matches('.cover-link')
-      ? link.closest('.film-tile')?.querySelector('h2 .motion-label')
-      : link.querySelector('.motion-label');
-    if (!label || !label.dataset.title) return;
-    clearTimeout(timers.get(label));
-    label.classList.add('pressed');
-    timers.set(label, setTimeout(() => label.classList.remove('pressed'), 1050));
-  }, true);
+    const scope = link.matches('.cover-link') ? link.closest('.film-tile').querySelector('h2') : link;
+    scope.querySelectorAll('.motion-label').forEach((label) => {
+      if (running.has(label)) return;
+      running.add(label);
+      label.classList.add('sweep');
+      setTimeout(() => { label.classList.remove('sweep'); running.delete(label); }, SWEEP);
+    });
+  };
+  document.addEventListener('pointerover', (event) => {
+    const link = event.target.closest?.(selector);
+    if (link && !link.contains(event.relatedTarget)) sweep(link);
+  });
+  document.addEventListener('focusin', (event) => {
+    if (event.target.matches(':focus-visible')) sweep(event.target);
+  });
 }

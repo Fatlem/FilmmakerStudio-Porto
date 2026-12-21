@@ -28,6 +28,8 @@ export const categories = [
 /** Halaman tempat film tampil: pilihan di CMS, atau ditebak dari kategorinya. */
 const COMMERCIAL = ['Commercial Video', 'Music Video', 'Videography'];
 export const sectionOf = (p) => p.section || (COMMERCIAL.includes(p.category) ? 'commercial' : 'short');
+export const sectionPath = (p) => (sectionOf(p) === 'commercial' ? '/commercial' : '/short-movie');
+export const detailPath = (p) => `${sectionPath(p)}/${p.slug}`;
 export const inSection = (s) => projects.filter((p) => sectionOf(p) === s);
 
 const blank = {
@@ -178,9 +180,17 @@ export let projects = [
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
 
-export const getNextProject = (slug) => {
+const neighbor = (slug, step) => {
   const list = inSection(sectionOf(getProject(slug)));
-  return list[(list.findIndex((p) => p.slug === slug) + 1) % list.length];
+  return list[(list.findIndex((p) => p.slug === slug) + step + list.length) % list.length];
 };
+export const getNextProject = (slug) => neighbor(slug, 1);
+export const getPrevProject = (slug) => neighbor(slug, -1);
+
+/** Kredit yang terisi, sebagai pasangan [peran, nama]. */
+export const creditsOf = ({ credits: c, role }) => [
+  ['Directed by', c.director], ['Cinematography by', c.dop], ['Edit', c.editor],
+  ...c.crew.map((x) => [x.role, x.name]), ['Role', role],
+].filter(([, name]) => name);
 
 export const setProjects = (v) => { projects = v; };

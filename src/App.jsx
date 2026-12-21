@@ -8,6 +8,7 @@ import { MotionProvider } from './components/Motion.jsx';
 import Achievement from './pages/Achievement.jsx';
 import Biograph from './pages/Biograph.jsx';
 import Contact from './pages/Contact.jsx';
+import FilmDetail from './pages/FilmDetail.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
 import ProjectDetail from './pages/ProjectDetail.jsx';
@@ -17,6 +18,10 @@ const titles = { '/short-movie': 'Short Movie', '/commercial': 'Commercial', '/b
 
 export default function App() {
   const { pathname } = useLocation();
+  // beranda dan halaman film memenuhi layar dan membawa menunya sendiri
+  const fullscreen = pathname === '/' || (pathname.startsWith('/portfolio/') && !!getProject(pathname.split('/')[2]));
+
+  const catalog = pathname !== '/contact' && Object.keys(titles).some((to) => pathname === to || pathname.startsWith(`${to}/`));
 
   useEffect(() => {
     const t = pathname === '/' ? '' : titles[pathname] || getProject(pathname.split('/')[2])?.title || 'Tidak ditemukan';
@@ -26,12 +31,14 @@ export default function App() {
   return (
     <MotionProvider>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main').focus(); }}>Lewati ke konten</a>
-      {pathname !== '/' && <Header />}
-      <main className={titles[pathname] && pathname !== '/contact' ? 'catalog' : ''} id="main" tabIndex={-1}>
+      {!fullscreen && <Header />}
+      <main className={catalog ? 'catalog' : ''} id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/short-movie" element={<Works key="short" section="short" title="Short Movie" />} />
           <Route path="/commercial" element={<Works key="commercial" section="commercial" title="Commercial" />} />
+          <Route path="/short-movie/:slug" element={<FilmDetail base="/short-movie" />} />
+          <Route path="/commercial/:slug" element={<FilmDetail base="/commercial" />} />
           <Route path="/portfolio/:slug" element={<ProjectDetail />} />
           <Route path="/biograph" element={<Biograph />} />
           <Route path="/achievement" element={<Achievement />} />
@@ -43,7 +50,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      {pathname !== '/' && <Footer />}
+      {!fullscreen && <Footer />}
     </MotionProvider>
   );
 }
