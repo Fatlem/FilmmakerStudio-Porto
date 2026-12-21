@@ -1,529 +1,233 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { upload } from '@vercel/blob/client';
+import { upload as blobUpload } from '@vercel/blob/client';
 import '@fontsource-variable/instrument-sans';
-import '@fontsource/libre-caslon-display';
 import './studio.css';
+import { Achievement, Biograph, Contact, Film, Films, Homepage, isBlank, slugify } from './pages.jsx';
+import { Confirm, Notice, Studio, fixUrl } from './ui.jsx';
 
-const tabs = ['Beranda', 'Film', 'Biograph', 'Achievement', 'Kontak'];
-const slugify = (s) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+const TABS = [['film', 'Film'], ['beranda', 'Beranda'], ['biograph', 'Biograph'], ['achievement', 'Achievement'], ['kontak', 'Kontak']];
+const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm' };
+const LOCAL = !import.meta.env.VERCEL_BUILD && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const headers = (key) => ({ Authorization: 'Bearer ' + key });
-async function post(key, data) {
-  const r = await fetch('/api/content', {
-    method: 'POST',
-    headers: { ...headers(key), 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+
+async function read(r) {
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(data.error || 'Server tidak menjawab. Coba lagi sebentar.');
+  return data;
+}
+const post = async (key, data) => read(await fetch('/api/content', {
+  method: 'POST', headers: { ...headers(key), 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+}));
+
+async function sendMedia(file, video, key, onProgress) {
+  const ext = EXT[file.type];
+  if (!ext || file.type.startsWith('video') !== !!video)
+    throw Error(`“${file.name}” tidak bisa dipakai. ${video ? 'Video harus MP4 atau WebM.' : 'Gambar harus JPG, PNG, atau WebP.'}`);
+  if (file.size > 104857600) throw Error(`“${file.name}” terlalu besar, batasnya 100 MB.${video ? ' Untuk film panjang, pakai tautan YouTube atau Vimeo.' : ''}`);
+  if (LOCAL) return (await read(await fetch('/api/upload', { method: 'POST', body: file, headers: headers(key) }))).url;
+  return (await blobUpload('media/' + crypto.randomUUID() + '.' + ext, file, {
+    access: 'public', handleUploadUrl: '/api/upload', headers: headers(key),
+    multipart: file.size > 5000000, onUploadProgress: (p) => onProgress(p.percentage),
+  })).url;
+}
+
+const when = (iso) => (iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+
+/** Salinan draf yang siap terbit: baris kosong dibuang, alamat dan tautan dilengkapi. */
+function prepare(data) {
+  const out = structuredClone(data);
+  const { site, about, films } = out;
+  const filled = (list) => (list || []).filter((x) => Object.values(x).some(Boolean));
+  const pictures = (list) => (list || []).filter((x) => x.src);
+  films.forEach((f, i) => {
+    f.title = f.title?.trim() || '';
+    f.stills = pictures(f.stills);
+    f.btsImages = pictures(f.btsImages);
+    f.crew = filled(f.crew);
+    f.trailerUrl = fixUrl(f.trailerUrl);
+    if (!f.poster?.src && f.stills[0]) f.poster = { ...f.stills[0] };
+    const slug = slugify(f.slug) || slugify(f.title) || `film-${i + 1}`;
+    site.order = site.order?.map((s) => (s === f.slug ? slug : s));
+    out.awards.forEach((a) => { if (f.slug && a.projectSlug === f.slug) a.projectSlug = slug; });
+    f.slug = slug;
   });
-  const result = await r.json();
-  if (!r.ok) throw Error(result.error);
-  return result;
+  site.order = (site.order || []).filter((s) => films.some((f) => f.slug === s));
+  site.formEndpoint = fixUrl(site.formEndpoint);
+  site.socials = filled(site.socials).map((s) => ({ ...s, url: fixUrl(s.url) }));
+  for (const k of ['skills', 'software']) about[k] = (about[k] || []).map((s) => s.trim()).filter(Boolean);
+  for (const k of ['education', 'experience', 'approach']) about[k] = filled(about[k]);
+  out.awards = filled(out.awards).map((a) => {
+    const f = films.find((x) => x.slug === a.projectSlug);
+    return { ...a, film: f ? { slug: f.slug, title: f.title } : null };
+  });
+  return out;
 }
-async function sendMedia(file, key) {
-  if (file.size > 104857600) throw Error('Batas unggahan 100 MB.');
-  if (import.meta.env.VERCEL_BUILD || !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-    const ext = {
-      'image/jpeg': 'jpg',
-      'image/png': 'png',
-      'image/webp': 'webp',
-      'video/mp4': 'mp4',
-      'video/webm': 'webm',
-    }[file.type];
-    if (!ext) throw Error('Jenis berkas tidak didukung.');
-    return (
-      await upload('media/' + crypto.randomUUID() + '.' + ext, file, {
-        access: 'public',
-        handleUploadUrl: '/api/upload',
-        headers: headers(key),
-        multipart: file.size > 5000000,
-      })
-    ).url;
+
+/** Masalah pertama yang harus dibereskan sebelum terbit: [pesan, bagian]. */
+function problem({ site, films, awards }) {
+  if (!site.brand?.trim()) return ['Nama Anda belum diisi.', 'beranda'];
+  for (const [i, f] of films.entries()) {
+    if (!f.title) return ['Film ini belum punya judul.', `film/${i}`];
+    if (!f.poster?.src) return [`Film “${f.title}” belum punya poster.`, `film/${i}`];
+    if (films.findIndex((x) => x.slug === f.slug) !== i) return [`Alamat halaman “${f.title}” sama dengan film lain. Ganti di bagian Lainnya.`, `film/${i}`];
   }
-  const r = await fetch('/api/upload', { method: 'POST', body: file, headers: headers(key) });
-  const data = await r.json();
-  if (!r.ok) throw Error(data.error);
-  return data.url;
+  if (awards.some((a) => !a.award?.trim())) return ['Ada penghargaan yang belum diberi nama.', 'achievement'];
+  const s = site.socials.find((x) => !x.label || !x.url);
+  if (s) return [`Lengkapi nama dan tautan media sosial${s.label ? ` “${s.label}”` : ''}.`, 'kontak'];
+  return null;
 }
-function Studio() {
-  const [data, set] = useState(null),
-    [key, auth] = useState(''),
-    [tab, go] = useState(0),
-    [at, select] = useState(0);
-  const [dirty, mark] = useState(false),
-    [busy, wait] = useState(false),
-    [msg, say] = useState('');
-  useEffect(() => {
-    const warn = (e) => {
-      if (dirty || busy) {
-        e.preventDefault();
-        e.returnValue = true;
-      }
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty, busy]);
-  async function perform(job) {
-    wait(true);
-    say('');
-    try {
-      await job();
-    } catch (e) {
-      say(e.message);
-    } finally {
-      wait(false);
-    }
-  }
-  if (!data)
-    return (
-      <main className="login">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const token = e.target.password.value.trim();
-            perform(async () => {
-              set(await post(token, { login: true }));
-              auth(token);
-            });
-          }}
-        >
-          <small>LF　 /　 PORTFOLIO</small>
-          <h1>Studio</h1>
-          <label>
-            Kata sandi
-            <input name="password" type="password" required autoComplete="current-password" />
-          </label>
-          <button className="dark" disabled={busy}>
-            {busy ? 'Memeriksa…' : 'Masuk →'}
-          </button>
-          <p role="status">{msg}</p>
-          <a href="/">← Kembali ke situs</a>
-        </form>
-      </main>
-    );
-  const { site, films, about, awards } = data;
-  function change() {
-    set({ ...data });
-    mark(true);
-    say('Belum diterbitkan');
-  }
-  function field(obj, k, label, type = 'text') {
-    const Tag = type === 'long' ? 'textarea' : 'input';
-    return (
-      <label key={k}>
-        {label}
-        <Tag
-          rows={4}
-          type={type === 'long' ? 'text' : type}
-          value={obj[k] ?? ''}
-          onChange={(e) => {
-            obj[k] = e.target.value;
-            change();
-          }}
-        />
-      </label>
-    );
-  }
-  function fields(o, labels) {
-    return Object.entries(labels).map(([k, v]) => field(o, k, v));
-  }
-  function media(o, k, title, video = false) {
-    const pic = k ? o[k] : o;
-    const url = (video ? pic : pic?.src) || '';
-    function assign(src) {
-      if (video) o[k] = src;
-      else if (!k) o.src = src;
-      else o[k] = src ? { ...pic, src } : null;
-      change();
-    }
-    return (
-      <div className="media">
-        <label>
-          {title}
-          <input value={url} placeholder="https://…" onChange={(e) => assign(e.target.value)} />
-        </label>
-        <div className="row">
-          {url &&
-            (video ? (
-              <video src={url} controls playsInline muted preload="metadata" />
-            ) : (
-              <img src={url} alt="" />
-            ))}
-          <label className="pick">
-            Unggah {video ? 'video' : 'gambar'}
-            <input
-              type="file"
-              accept={video ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}
-              onChange={(e) => {
-                const file = e.target.files[0];
-                e.target.value = '';
-                if (file) perform(async () => assign(await sendMedia(file, key)));
-              }}
-            />
-          </label>
-          {url && <button onClick={() => assign('')}>Hapus</button>}
-        </div>
-        {!video && url && (
-          <details>
-            <summary>Teks alternatif & fokus</summary>
-            {field(pic, 'alt', 'Deskripsi')}
-            {['focusX', 'focusY'].map((axis) => (
-              <label key={axis}>
-                {axis === 'focusX' ? 'Horizontal' : 'Vertikal'}
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step=".01"
-                  value={pic[axis] ?? 0.5}
-                  onChange={(e) => {
-                    pic[axis] = Number(e.target.value);
-                    change();
-                  }}
-                />
-              </label>
-            ))}
-          </details>
-        )}
-      </div>
-    );
-  }
-  function actions(list, i, after = () => {}) {
-    function move(j) {
-      [list[i], list[j]] = [list[j], list[i]];
-      after(j);
-      change();
-    }
-    return (
-      <div className="row">
-        <button disabled={!i} onClick={() => move(i - 1)} aria-label="Naik">
-          ↑
-        </button>
-        <button disabled={i === list.length - 1} onClick={() => move(i + 1)} aria-label="Turun">
-          ↓
-        </button>
-        <button
-          onClick={() => {
-            if (confirm('Hapus entri ini dari draf?')) {
-              list.splice(i, 1);
-              after(Math.max(0, i - 1));
-              change();
-            }
-          }}
-        >
-          Hapus
-        </button>
-      </div>
-    );
-  }
-  function collection(o, k, title, render) {
-    const list = o[k] || [];
-    return (
-      <section>
-        <h3>{title}</h3>
-        {list.map((x, i) => (
-          <details key={i}>
-            <summary>{x.title || x.award || x.role || x.label || x.alt || title + ' ' + (i + 1)}</summary>
-            {render(x)}
-            {actions(list, i)}
-          </details>
-        ))}
-        <button
-          onClick={() => {
-            o[k] = [...list, {}];
-            change();
-          }}
-        >
-          + Tambah {title.toLowerCase()}
-        </button>
-      </section>
-    );
-  }
-  function filmChoice(obj, k) {
-    return (
-      <label>
-        Film
-        <select
-          value={obj[k] || ''}
-          onChange={(e) => {
-            obj[k] = e.target.value;
-            change();
-          }}
-        >
-          <option value="">Tanpa tautan</option>
-          {films.map((f, i) => (
-            <option key={i} value={f.slug}>
-              {f.title}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  }
-  const f = films[at];
+
+function Login({ onEnter }) {
+  const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async (e) => {
+    e.preventDefault();
+    const key = e.target.password.value.trim();
+    setBusy(true); setError('');
+    try { onEnter(key, await post(key, { login: true })); } catch (x) { setError(x.message); setBusy(false); }
+  };
   return (
-    <>
-      <header>
-        <strong>LF　 /　 Studio</strong>
-        <a href="/" target="_blank" rel="noreferrer">
-          Lihat situs ↗
-        </a>
-        <span role="status">{msg || (busy ? 'Memproses…' : '')}</span>
-        <button
-          disabled={busy}
-          onClick={() => {
-            if (!dirty || confirm('Keluar tanpa menerbitkan perubahan?')) {
-              auth('');
-              set(null);
-              mark(false);
-              say('');
-              go(0);
-              select(0);
-            }
-          }}
-        >
-          Keluar
-        </button>
-        <button
-          className="dark"
-          disabled={!dirty || busy}
-          onClick={() =>
-            perform(async () => {
-              const output = structuredClone(data);
-              output.site.order = (output.site.order || []).filter((slug) =>
-                films.some((p) => p.slug === slug),
-              );
-              for (const a of output.awards) {
-                const film = films.find((p) => p.slug === a.projectSlug);
-                a.film = film ? { slug: film.slug, title: film.title } : null;
-              }
-              const saved = await post(key, output);
-              set(saved);
-              mark(false);
-              say('Tersimpan · menunggu situs…');
-              for (const delay of [0, 1000, 1800, 3000, 5000, 8000]) {
-                await new Promise(resolve => setTimeout(resolve, delay));
-                try {
-                  const response = await fetch('/api/content', {cache: 'no-store', signal: AbortSignal.timeout(3500)});
-                  if (response.ok && (await response.json()).revision === saved.revision) {
-                    say('Berhasil diterbitkan');
-                    return;
-                  }
-                } catch { /* Connection may recover on the next check. */ }
-              }
-              say('Tersimpan. Periksa situs lagi dalam satu menit.');
-            })
-          }
-        >
-          Terbitkan
-        </button>
-      </header>
-      <main className="layout">
-        <nav>
-          {tabs.map((t, i) => (
-            <button key={t} aria-current={tab === i} onClick={() => go(i)}>
-              {t}
-            </button>
-          ))}
-        </nav>
-        <fieldset disabled={busy}>
-          <h1>{tabs[tab]}</h1>
-          {tab === 0 && (
-            <>
-              <div
-                className="hero"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(#0005,#0006),url(' +
-                    (
-                      films.find((x) => x.slug === site.order?.[0]) ||
-                      films.find((x) => x.featured) ||
-                      films[0]
-                    )?.poster?.src +
-                    ')',
-                }}
-              >
-                {site.name || site.brand}
-              </div>
-              {fields(site, {
-                brand: 'Nama di navigasi',
-                name: 'Nama saat loading dan di beranda',
-                tagline: 'Tagline',
-              })}
-              <h3>Film pilihan · {(site.order || []).length}/6</h3>
-              <p>Klik poster sesuai urutan yang diinginkan. Kosongkan untuk memilih otomatis.</p>
-              <div className="tiles">
-                {films.map((x, i) => {
-                  const n = site.order?.indexOf(x.slug) ?? -1;
-                  return (
-                    <button
-                      key={i}
-                      disabled={!x.slug || (n < 0 && site.order?.length === 6)}
-                      aria-pressed={n >= 0}
-                      onClick={() => {
-                        site.order =
-                          n < 0 ? [...(site.order || []), x.slug] : site.order.filter((s) => s !== x.slug);
-                        change();
-                      }}
-                    >
-                      <img src={x.poster?.src || undefined} alt="" />
-                      {n >= 0 && n + 1 + '. '}
-                      {x.title}
-                    </button>
-                  );
-                })}
-              </div>
-              {media(site, 'showreel', 'Showreel utama', true)}
-              {media(site, 'clip', 'Klip cadangan', true)}
-              {media(site, 'aboutImage', 'Foto cadangan')}
-              <label>
-                <input
-                  type="checkbox"
-                  checked={!!site.showPlaceholderNotice}
-                  onChange={(e) => {
-                    site.showPlaceholderNotice = e.target.checked;
-                    change();
-                  }}
-                />{' '}
-                Tampilkan catatan konten contoh
-              </label>
-            </>
-          )}
-          {tab === 1 && (
-            <>
-              <div className="row">
-                <select aria-label="Pilih film" value={at} onChange={(e) => select(+e.target.value)}>
-                  {films.map((x, i) => (
-                    <option key={i} value={i}>
-                      {x.title || 'Film baru'}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  onClick={() => {
-                    select(films.length);
-                    films.push({ title: '', slug: '', section: 'short', stills: [] });
-                    change();
-                  }}
-                >
-                  + Tambah film
-                </button>
-              </div>
-              {f && (
-                <div key={at}>
-                  {actions(films, at, select)}
-                  {field(f, 'title', 'Judul')}
-                  <label>
-                    Alamat film
-                    <input
-                      value={f.slug}
-                      placeholder={slugify(f.title)}
-                      onChange={(e) => {
-                        const old = f.slug;
-                        f.slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
-                        if (old) {
-                          site.order = site.order?.map((s) => (s === old ? f.slug : s));
-                          awards.forEach((a) => {
-                            if (a.projectSlug === old) a.projectSlug = f.slug;
-                          });
-                        }
-                        change();
-                      }}
-                    />
-                  </label>
-                  <label>
-                    Halaman
-                    <select
-                      value={f.section}
-                      onChange={(e) => {
-                        f.section = e.target.value;
-                        change();
-                      }}
-                    >
-                      <option value="short">Short Movie</option>
-                      <option value="commercial">Commercial</option>
-                    </select>
-                  </label>
-                  {media(f, 'poster', 'Poster utama')}
-                  {media(f, 'preview', 'Klip otomatis', true)}
-                  {field(f, 'trailerUrl', 'Tautan film atau video')}
-                  {media(f, 'trailerFile', 'File film jika tautan kosong', true)}
-                  {fields(f, {
-                    category: 'Kategori',
-                    year: 'Tahun',
-                    duration: 'Durasi',
-                    genre: 'Genre',
-                    role: 'Peran',
-                  })}
-                  {field(f, 'synopsis', 'Sinopsis', 'long')}
-                  {fields(f, { director: 'Sutradara', dop: 'Penata kamera', editor: 'Editor' })}
-                  {collection(f, 'crew', 'Kru', (x) => fields(x, { name: 'Nama', role: 'Peran' }))}
-                  {collection(f, 'stills', 'Still', (x) => media(x, null, 'Gambar'))}
-                  {field(f, 'btsNote', 'Catatan produksi', 'long')}
-                  {collection(f, 'btsImages', 'Foto produksi', (x) => media(x, null, 'Gambar'))}
-                </div>
-              )}
-            </>
-          )}
-          {tab === 2 && (
-            <>
-              {media(about, 'portrait', 'Potret')}
-              {field(about, 'bio', 'Biografi', 'long')}
-              {field(about, 'interest', 'Minat', 'long')}
-              {['skills', 'software'].map((k) => (
-                <label key={k}>
-                  {k === 'skills' ? 'Keahlian' : 'Perangkat lunak'} · satu per baris
-                  <textarea
-                    value={(about[k] || []).join('\n')}
-                    onChange={(e) => {
-                      about[k] = e.target.value.split('\n');
-                      change();
-                    }}
-                  />
-                </label>
-              ))}
-              {collection(about, 'education', 'Pendidikan', (x) =>
-                fields(x, { title: 'Program', place: 'Institusi', period: 'Periode' }),
-              )}
-              {collection(about, 'experience', 'Pengalaman', (x) =>
-                fields(x, { title: 'Peran', place: 'Tempat', period: 'Periode', note: 'Catatan' }),
-              )}
-              {collection(about, 'approach', 'Pendekatan kreatif', (x) => (
-                <>
-                  {field(x, 'title', 'Judul')}
-                  {field(x, 'text', 'Isi', 'long')}
-                  {media(x, 'image', 'Gambar')}
-                </>
-              ))}
-            </>
-          )}
-          {tab === 3 &&
-            collection(data, 'awards', 'Penghargaan', (x) => (
-              <>
-                {fields(x, {
-                  award: 'Penghargaan',
-                  festival: 'Festival',
-                  year: 'Tahun',
-                  filmTitle: 'Judul jika di luar portofolio',
-                })}
-                {filmChoice(x, 'projectSlug')}
-                {media(x, 'image', 'Dokumentasi')}
-              </>
-            ))}
-          {tab === 4 && (
-            <>
-              {fields(site, { email: 'Email', location: 'Lokasi', formEndpoint: 'Alamat tujuan formulir' })}
-              {media(site, 'contactImage', 'Foto kontak')}
-              {collection(site, 'socials', 'Media sosial', (x) =>
-                fields(x, { label: 'Platform', handle: 'Nama akun', url: 'Tautan' }),
-              )}
-            </>
-          )}
-        </fieldset>
-      </main>
-    </>
+    <main className="login">
+      <form onSubmit={submit}>
+        <h1>Studio</h1>
+        <p className="hint">Masuk untuk mengubah isi situs.</p>
+        <div className="field">
+          <label>Kata sandi<input name="password" type={show ? 'text' : 'password'} required autoFocus autoComplete="current-password" /></label>
+          <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />Tampilkan kata sandi</label>
+        </div>
+        <button className="main" disabled={busy}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
+        <p role="alert" className="warn">{error}</p>
+        <a href="/">← Kembali ke situs</a>
+      </form>
+    </main>
   );
 }
-createRoot(document.getElementById('studio')).render(<Studio />);
+
+const readHash = () => location.hash.slice(1);
+
+function App() {
+  const [key, setKey] = useState('');
+  const [data, setData] = useState(null);
+  const [uploads, setUploads] = useState(0);
+  const [publishing, setPublishing] = useState(false);
+  const [msg, setMsg] = useState(null); // { kind, title, text, link }
+  const [question, setQuestion] = useState(null);
+  const [hash, setHash] = useState(readHash);
+  const saved = useRef('');
+
+  const dirty = !!data && JSON.stringify(data) !== saved.current;
+  const guard = dirty || uploads > 0 || publishing;
+
+  useEffect(() => {
+    const on = () => { setHash(readHash()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  useEffect(() => {
+    if (!guard) return undefined;
+    const warn = (e) => { e.preventDefault(); e.returnValue = true; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [guard]);
+
+  useEffect(() => {
+    if (msg?.kind !== 'success') return undefined;
+    const t = setTimeout(() => setMsg(null), 8000);
+    return () => clearTimeout(t);
+  }, [msg]);
+
+  const load = (d) => { saved.current = JSON.stringify(d); setData(d); };
+  const say = (kind, title, text, link) => setMsg({ kind, title, text, link });
+  const ask = (q) => new Promise((done) => { setQuestion({ ...q, onAnswer: (yes) => { setQuestion(null); done(yes); } }); });
+  if (!data) return <Login onEnter={(k, d) => { setKey(k); load(d); }} />;
+
+  const go = (to) => { location.hash = to; };
+  const change = () => { setData((d) => ({ ...d })); setMsg(null); };
+  const upload = async (file, video, onProgress) => {
+    setUploads((n) => n + 1); setMsg(null);
+    try { return await sendMedia(file, video, key, onProgress); } catch (e) { say('error', 'Unggahan gagal', e.message); return null; } finally { setUploads((n) => n - 1); }
+  };
+
+  const [tab, sub] = hash.split('/');
+  const page = TABS.some(([id]) => id === tab) ? tab : 'film';
+  const at = page === 'film' && sub ? Number(sub) : -1;
+  const film = data.films[at];
+  const published = new Set(JSON.parse(saved.current).films.map((f) => f.slug));
+
+  // film baru yang ditinggal kosong tidak ikut tersimpan
+  const leave = (to) => {
+    const i = data.films.findIndex((f) => isBlank(f) && !published.has(f.slug));
+    if (i >= 0 && !uploads) { data.films.splice(i, 1); setData({ ...data }); }
+    setMsg(null); go(to);
+  };
+
+  const publish = async () => {
+    const out = prepare(data);
+    const stop = problem(out);
+    if (stop) { go(stop[1]); say('error', 'Belum bisa diterbitkan', stop[0]); return; }
+    setPublishing(true); say('busy', 'Menerbitkan perubahan', 'Mohon tunggu dan jangan tutup halaman ini.');
+    try {
+      const done = await post(key, out);
+      load(done);
+      for (const wait of [0, 1000, 2000, 3000, 5000, 8000]) {
+        await new Promise((r) => setTimeout(r, wait));
+        const now = await fetch('/api/content', { cache: 'no-store', signal: AbortSignal.timeout(3500) }).then((r) => r.json()).catch(() => null);
+        if (now?.revision === done.revision) { say('success', 'Berhasil diterbitkan', 'Perubahan sudah tampil di situs.', true); return; }
+      }
+      say('success', 'Perubahan tersimpan', 'Situs sedang diperbarui dan akan tampil dalam satu menit.', true);
+    } catch (e) { say('error', 'Gagal menerbitkan', `${e.message} Perubahan Anda tidak hilang selama halaman ini tetap terbuka.`); } finally { setPublishing(false); }
+  };
+  const undo = async () => {
+    if (!await ask({ title: 'Batalkan perubahan?', text: 'Semua perubahan yang belum diterbitkan akan hilang.', action: 'Batalkan perubahan' })) return;
+    setData(JSON.parse(saved.current)); setMsg(null);
+    if (film) go('film');
+  };
+  const logout = async () => {
+    if (dirty && !await ask({ title: 'Keluar tanpa menerbitkan?', text: 'Perubahan yang belum diterbitkan akan hilang.', action: 'Keluar' })) return;
+    setKey(''); setData(null); setMsg(null); go('film');
+  };
+
+  const state = publishing ? 'busy' : uploads ? 'busy' : dirty ? 'dirty' : 'done';
+  const status = publishing ? 'Menerbitkan…' : uploads ? 'Mengunggah…' : dirty ? 'Belum diterbitkan' : data.updated ? `Terbit ${when(data.updated)}` : 'Sudah terbit';
+  return (
+    <Studio.Provider value={{ change, upload, ask }}>
+      <header>
+        <div className="bar">
+          <strong>/ Studio</strong>
+          <span role="status" className={`status ${state}`}>{status}</span>
+          <div className="bar-end">
+            {dirty && !publishing && <button type="button" disabled={uploads > 0} onClick={undo}>Batalkan</button>}
+            <button type="button" className="main" disabled={!dirty || publishing || uploads > 0} onClick={publish}>{publishing ? 'Menerbitkan…' : 'Terbitkan'}</button>
+          </div>
+        </div>
+        <nav aria-label="Bagian Studio">
+          {TABS.map(([id, name]) => <button type="button" key={id} aria-current={page === id ? 'page' : undefined} onClick={() => leave(id)}>{name}</button>)}
+          <a href="/" target="_blank" rel="noreferrer">Lihat situs ↗</a>
+          <button type="button" disabled={publishing || uploads > 0} onClick={logout}>Keluar</button>
+        </nav>
+      </header>
+      <main>
+        <fieldset disabled={publishing}>
+          {page === 'film' && film && <Film key={at} data={data} at={at} published={published} back={() => leave('film')} />}
+          {page === 'film' && !film && (
+            <>
+              <h1>Film</h1>
+              <p className="lead">Klik film untuk mengubahnya. Tombol panah mengatur urutannya di situs.</p>
+              <Films films={data.films} open={(i) => go(`film/${i}`)} />
+            </>
+          )}
+          {page === 'beranda' && <Homepage data={data} />}
+          {page === 'biograph' && <Biograph about={data.about} />}
+          {page === 'achievement' && <Achievement data={data} />}
+          {page === 'kontak' && <Contact site={data.site} />}
+        </fieldset>
+      </main>
+      {msg && <Notice {...msg} onClose={() => setMsg(null)} />}
+      {question && <Confirm {...question} />}
+    </Studio.Provider>
+  );
+}
+
+createRoot(document.getElementById('studio')).render(<App />);

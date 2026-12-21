@@ -4,7 +4,7 @@ Website portofolio React, Studio khusus di /studio dan API Vercel. Semua konten 
 
 ## Penggunaan
 
-Buka /studio dan masukkan kata sandi. Edit identitas, urutan film, klip, biografi, penghargaan, dan kontak. Tekan **Terbitkan** untuk menyimpan semua perubahan. Studio memeriksa versi publik setelah penyimpanan. Tunggu hingga status Berhasil diterbitkan muncul sebelum memuat ulang. Draf hanya berada dalam memori tab. Jika editor lain menerbitkan perubahan lebih dulu, muat ulang sebelum menyunting lagi.
+Buka /studio dan masukkan kata sandi. Studio terbagi menjadi Film, Beranda, Biograph, Achievement, dan Kontak. Klik film untuk mengubahnya, atau tekan **+ Film baru**. Teks contoh dalam kurung siku tampil sebagai kolom kosong yang tinggal diisi atau dihapus. Tekan **Terbitkan** untuk menyimpan semua perubahan. Studio memeriksa versi publik setelah penyimpanan. Tunggu hingga status Berhasil diterbitkan muncul sebelum memuat ulang. Draf hanya berada dalam memori tab. Jika editor lain menerbitkan perubahan lebih dulu, muat ulang sebelum menyunting lagi.
 
 Di Beranda, pilih maksimal enam poster sesuai urutan yang diinginkan. Kosongkan pilihan untuk mode otomatis. Di Film, pilih Short Movie atau Commercial. Alamat film harus unik, memakai huruf kecil, angka dan tanda hubung. Mengganti alamat akan mengubah URL detail. Untuk cuplikan otomatis gunakan MP4 H.264 atau WebM mendatar 16:9. Film penuh bisa berupa file, tautan YouTube, atau Vimeo. Klip berhenti di luar layar dan preferensi pengurangan gerak menonaktifkan putar otomatis.
 
