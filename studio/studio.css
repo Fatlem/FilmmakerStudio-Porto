@@ -1,0 +1,257 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: #f7f7f4;
+  color: #171816;
+  font:
+    14px/1.45 'Instrument Sans Variable',
+    Arial,
+    sans-serif;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+.pick {
+  background: white;
+  cursor: pointer;
+  border: 1px solid #d9dad5;
+  border-radius: 5px;
+  padding: 10px 16px;
+  font-weight: 550;
+  transition: background 0.22s;
+}
+button:hover,
+.pick:hover {
+  background: #e8eae6;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dark,
+.dark:hover {
+  background: #191a17;
+  color: white;
+  border-color: transparent;
+}
+.dark:hover {
+  background: #383933;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+header,
+.row,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 14px 4vw;
+}
+header strong {
+  font-size: 19px;
+  letter-spacing: -0.05em;
+  margin-right: 20px;
+}
+header span {
+  margin-left: auto;
+  color: #46593b;
+  max-width: 40vw;
+}
+.login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+form {
+  width: min(86vw, 390px);
+}
+form button {
+  width: 100%;
+  margin-top: 15px;
+}
+small {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+h1,
+.hero {
+  font:
+    400 clamp(56px, 6vw, 85px)/1 'Libre Caslon Display',
+    serif;
+  letter-spacing: -0.035em;
+  margin: 12px 0 30px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 740px);
+  gap: 7vw;
+  max-width: 1200px;
+  margin: 50px auto;
+  padding: 0 4vw 100px;
+}
+nav {
+  position: sticky;
+  top: 112px;
+  align-self: start;
+  display: grid;
+  gap: 3px;
+}
+nav button {
+  text-align: left;
+  background: none;
+  border: none;
+}
+nav button[aria-current='true'] {
+  background: #e3e5de;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+label {
+  display: block;
+  margin: 18px 0;
+  font-weight: 550;
+}
+input:not([type='checkbox']),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  background: white;
+  border: 1px solid #d5d7d0;
+  border-radius: 5px;
+  padding: 12px;
+  font-weight: 400;
+}
+textarea {
+  resize: vertical;
+}
+.row {
+  margin: 14px 0;
+}
+.row select {
+  flex: 1;
+  margin: 0;
+}
+.hero {
+  aspect-ratio: 2.2;
+  background: #333 center/cover;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: clamp(28px, 4vw, 50px);
+  text-align: center;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 22px 0;
+}
+.tiles button {
+  padding: 4px 4px 10px;
+  overflow: hidden;
+}
+.tiles button[aria-pressed='true'] {
+  background: #222;
+  color: white;
+}
+.tiles img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 8px;
+}
+.row img,
+.row video {
+  width: 155px;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
+.pick {
+  position: relative;
+  margin: 0;
+}
+.pick input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.media,
+section {
+  padding: 10px 0 18px;
+  border-bottom: 1px solid #ddd;
+}
+details {
+  border-top: 1px solid #ddd;
+  padding: 14px 0;
+}
+summary {
+  cursor: pointer;
+}
+section > button {
+  margin-top: 10px;
+}
+h3 {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  margin-top: 32px;
+}
+@media (max-width: 760px) {
+  .layout {
+    display: block;
+    margin: 15px auto;
+  }
+  nav {
+    position: static;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding-bottom: 14px;
+  }
+  nav button {
+    flex: none;
+    padding: 9px;
+  }
+  header strong {
+    font-size: 16px;
+    margin-right: auto;
+  }
+  header span {
+    order: 5;
+    max-width: 100%;
+    width: 100%;
+  }
+  header button {
+    padding: 8px;
+  }
+  header a {
+    font-size: 12px;
+  }
+  .tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

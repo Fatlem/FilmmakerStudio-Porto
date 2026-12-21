@@ -1,28 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { parseVideo, prefersReducedMotion } from '../lib/utils';
-import { site } from '../content/site';
-
-const examples = new Set([
-  'amber',
-  'baris-kosong',
-  'di-atas-kabut',
-  'jendela-timur',
-  'koridor-tiga',
-  'lorong-hujan',
-  'meja-potong',
-  'panggung-merah',
-  'pulang-melaut',
-  'warung-malam',
-]);
-
 export function previewFor(p) {
   const source = parseVideo(p.video);
-  return (
-    p.preview ||
-    (source?.type === 'file' && source.src) ||
-    (site.showPlaceholderNotice && examples.has(p.slug) && '/media/previews/' + p.slug + '.mp4') ||
-    ''
-  );
+  return p.preview || (source?.type === 'file' && source.src) || '';
 }
 
 export default function Preview({ src }) {

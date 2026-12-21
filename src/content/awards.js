@@ -1,5 +1,5 @@
 /**
- * Data contoh. Saat CMS aktif, isinya diganti data dari Sanity (lihat src/cms).
+ * Data contoh. Saat CMS aktif, isinya diganti data dari Studio (lihat src/cms).
  * PENGHARGAAN
  * -----------
  * Biarkan kosong selama belum ada. Halaman Awards akan mengatakannya apa adanya.

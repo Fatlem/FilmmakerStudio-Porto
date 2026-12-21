@@ -1,0 +1,629 @@
+{
+  "about": {
+    "approach": [
+      {
+        "image": {
+          "src": "/stills/jendela-1.webp",
+          "alt": "",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        "text": "Mulai dari satu pertanyaan: apa yang berubah pada tokohnya? Semua keputusan lain, dari lokasi sampai lensa, menjawab pertanyaan itu.",
+        "title": "Storytelling"
+      },
+      {
+        "image": {
+          "src": "/stills/koridor-1.webp",
+          "alt": "",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        "text": "Garis, jarak, dan ruang kosong menentukan ke mana mata pergi. Komposisi yang baik sudah bercerita sebelum ada dialog.",
+        "title": "Visual Composition"
+      },
+      {
+        "image": {
+          "src": "/stills/lorong-2.webp",
+          "alt": "",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        "text": "Cahaya dipilih karena alasan dalam cerita, lalu dibentuk sampai terasa seperti memang sudah ada di sana.",
+        "title": "Cinematography"
+      },
+      {
+        "image": {
+          "src": "/stills/setfilm-1.webp",
+          "alt": "",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        "text": "Memberi aktor ruang dan kru arah yang jelas. Persiapan yang matang membuat kejutan di set bisa diterima.",
+        "title": "Directing"
+      },
+      {
+        "image": {
+          "src": "/stills/meja-2.webp",
+          "alt": "",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        "text": "Film ditulis sekali lagi di meja potong. Ritme dicari dari napas adegan, bukan dari panjang durasinya.",
+        "title": "Editing"
+      },
+      {
+        "image": {
+          "src": "/stills/laut-2.webp",
+          "alt": "",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        "text": "Kalau sebuah adegan masih dipahami tanpa suara, gambarnya sudah bekerja.",
+        "title": "Visual Storytelling"
+      }
+    ],
+    "bio": "[Deskripsi singkat: siapa kamu, film seperti apa yang kamu buat, dan apa yang membuatmu terus membuatnya. Dua atau tiga kalimat sudah cukup.]",
+    "education": [
+      {
+        "period": "[20XX – 20XX]",
+        "place": "[Nama Kampus]",
+        "title": "[Program Studi Perfilman]"
+      }
+    ],
+    "experience": [
+      {
+        "note": null,
+        "period": "[20XX]",
+        "place": "[Judul produksi / rumah produksi]",
+        "title": "[Posisi]"
+      },
+      {
+        "note": null,
+        "period": "[20XX]",
+        "place": "[Judul produksi / rumah produksi]",
+        "title": "[Posisi]"
+      }
+    ],
+    "interest": "[Ketertarikan di dunia sinematografi: cahaya, gerak kamera, warna, atau sutradara dan film yang membentuk cara pandangmu.]",
+    "portrait": {
+      "src": "/stills/setfilm-2.webp",
+      "alt": "Operator kamera dari belakang, menghadap set yang diterangi lampu",
+      "focusX": 0.5,
+      "focusY": 0.5
+    },
+    "skills": [
+      "[Directing]",
+      "[Camera Operating]",
+      "[Lighting]",
+      "[Editing]",
+      "[Color Grading]"
+    ],
+    "software": [
+      "[DaVinci Resolve]",
+      "[Premiere Pro]",
+      "[After Effects]",
+      "[Software lain]"
+    ]
+  },
+  "awards": [],
+  "films": [
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Commercial Video",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": false,
+      "genre": null,
+      "poster": {
+        "src": "/stills/amber-1.webp",
+        "alt": "Botol kaca berisi cairan amber di atas batu basah",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/amber.mp4",
+      "role": "[Role]",
+      "section": "commercial",
+      "slug": "amber",
+      "stills": [
+        {
+          "src": "/stills/amber-1.webp",
+          "alt": "Botol kaca berisi cairan amber di atas batu basah",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/amber-2.webp",
+          "alt": "Botol kaca dari sudut rendah dengan garis cahaya di tepinya",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/amber-3.webp",
+          "alt": "Detail bahu botol kaca dan tutupnya",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Film produk tanpa dialog: kaca, cairan, batu basah, dan satu sumber cahaya yang bergerak perlahan.",
+      "title": "Amber",
+      "trailerFile": null,
+      "trailerUrl": "https://www.youtube.com/watch?v=NpDBwNQiJss&list=RDNpDBwNQiJss&start_radio=1",
+      "year": "20XX"
+    },
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Cinematography",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": true,
+      "genre": null,
+      "poster": {
+        "src": "/stills/koridor-1.webp",
+        "alt": "Siluet di ujung koridor panjang dengan cahaya jingga",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/koridor-tiga.mp4",
+      "role": "admin",
+      "section": "short",
+      "slug": "koridor-tiga",
+      "stills": [
+        {
+          "src": "/stills/koridor-1.webp",
+          "alt": "Siluet di ujung koridor panjang dengan cahaya jingga",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/koridor-2.webp",
+          "alt": "Siluet di koridor dilihat dari lantai yang mengilap",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/koridor-3.webp",
+          "alt": "Siluet dari belakang menghadap pintu bercahaya",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Studi cahaya di satu koridor panjang: neon yang setengah mati, lantai yang memantul, dan satu pintu yang terlalu terang.",
+      "title": "Koridor Tiga",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "2025"
+    },
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Short Film",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": true,
+      "genre": null,
+      "poster": {
+        "src": "/stills/jendela-1.webp",
+        "alt": "Perempuan berdiri menghadap jendela besar di kamar gelap",
+        "focusX": 0.55,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/jendela-timur.mp4",
+      "role": "[Role]",
+      "section": "short",
+      "slug": "jendela-timur",
+      "stills": [
+        {
+          "src": "/stills/jendela-1.webp",
+          "alt": "Perempuan berdiri menghadap jendela besar di kamar gelap",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/jendela-2.webp",
+          "alt": "Kursi kosong dan perempuan di dekat jendela, dari sudut rendah",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/jendela-3.webp",
+          "alt": "Perempuan dari belakang menatap keluar jendela",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Setiap pagi ia berdiri di jendela yang sama. Pagi ini ada yang berbeda di luar sana, dan hanya ia yang melihatnya.",
+      "title": "Jendela Timur",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "20XX"
+    },
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Music Video",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": false,
+      "genre": null,
+      "poster": {
+        "src": "/stills/panggung-1.webp",
+        "alt": "Band tampil di depan dinding lampu panggung",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/panggung-merah.mp4",
+      "role": "[Role]",
+      "section": "commercial",
+      "slug": "panggung-merah",
+      "stills": [
+        {
+          "src": "/stills/panggung-1.webp",
+          "alt": "Band tampil di depan dinding lampu panggung",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/panggung-2.webp",
+          "alt": "Vokalis di mikrofon dengan lampu panggung di belakangnya",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/panggung-3.webp",
+          "alt": "Vokalis dari dekat, lampu panggung menjadi bokeh",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Sebuah lagu, satu kali ambil, dan dinding lampu yang bernapas mengikuti ketukannya.",
+      "title": "Panggung Merah",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "20XX"
+    },
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Documentary Film",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": true,
+      "genre": null,
+      "poster": {
+        "src": "/stills/laut-1.webp",
+        "alt": "Nelayan berdiri di perahu kecil dengan lentera saat fajar",
+        "focusX": 0.36,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/pulang-melaut.mp4",
+      "role": "[Role]",
+      "section": "short",
+      "slug": "pulang-melaut",
+      "stills": [
+        {
+          "src": "/stills/laut-1.webp",
+          "alt": "Nelayan berdiri di perahu kecil dengan lentera saat fajar",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/laut-2.webp",
+          "alt": "Perahu kecil di tengah laut luas di bawah matahari terbit",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/laut-3.webp",
+          "alt": "Nelayan memegang galah di atas perahu",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Satu perahu, satu lentera, dan jam-jam terakhir sebelum matahari naik. Sebuah catatan tentang pulang.",
+      "title": "Pulang Melaut",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "20XX"
+    },
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Videography",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": false,
+      "genre": null,
+      "poster": {
+        "src": "/stills/kabut-1.webp",
+        "alt": "Videografer dan kamera di punggung bukit menghadap gunung berkabut",
+        "focusX": 0.66,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/di-atas-kabut.mp4",
+      "role": "[Role]",
+      "section": "commercial",
+      "slug": "di-atas-kabut",
+      "stills": [
+        {
+          "src": "/stills/kabut-1.webp",
+          "alt": "Videografer dan kamera di punggung bukit menghadap gunung berkabut",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/kabut-2.webp",
+          "alt": "Videografer di samping tripod, gunung di kejauhan",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/kabut-3.webp",
+          "alt": "Puncak gunung di atas lapisan kabut",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Menunggu gunung membuka diri. Perjalanan menuju satu bukit untuk merekam satu menit cahaya.",
+      "title": "Di Atas Kabut",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "20XX"
+    },
+    {
+      "btsImages": [
+        {
+          "src": "/stills/setfilm-1.webp",
+          "alt": "Suasana set film dengan kamera, lampu, dan boom",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/setfilm-3.webp",
+          "alt": "Operator kamera menyiapkan kamera di set",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "btsNote": "[Catatan produksi: lokasi, hari syuting, alat, atau keputusan visual yang menarik.]",
+      "category": "Videography",
+      "crew": [
+        {
+          "name": "[Nama Producer]",
+          "role": "Producer"
+        },
+        {
+          "name": "[Nama Sound]",
+          "role": "Sound"
+        }
+      ],
+      "director": "[Nama Director]",
+      "dop": "[Nama DOP]",
+      "duration": "02:00",
+      "editor": "[Nama Editor]",
+      "featured": true,
+      "genre": "[Genre]",
+      "poster": {
+        "src": "/stills/lorong-1.webp",
+        "alt": "Sosok berpayung berjalan di lorong basah menuju lampu mobil",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/lorong-hujan.mp4",
+      "role": "ATD",
+      "section": "commercial",
+      "slug": "lorong-hujan",
+      "stills": [
+        {
+          "src": "/stills/lorong-1.webp",
+          "alt": "Sosok berpayung berjalan di lorong basah menuju lampu mobil",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/lorong-2.webp",
+          "alt": "Sosok berpayung dari sudut rendah, aspal memantulkan cahaya kota",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/lorong-3.webp",
+          "alt": "Sosok berpayung dari dekat, lampu jalan kabur di belakangnya",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Malam, hujan baru reda. Seseorang berjalan menyusuri lorong yang ia kenal, menuju lampu yang belum pernah menyala sebelumnya.",
+      "title": "Lorong Hujan",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "2022"
+    },
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Documentary Film",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": false,
+      "genre": null,
+      "poster": {
+        "src": "/stills/warung-1.webp",
+        "alt": "Warung kecil menyala di tengah malam di antara pohon kelapa",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/warung-malam.mp4",
+      "role": "[Role]",
+      "section": "short",
+      "slug": "warung-malam",
+      "stills": [
+        {
+          "src": "/stills/warung-1.webp",
+          "alt": "Warung kecil menyala di tengah malam di antara pohon kelapa",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/warung-2.webp",
+          "alt": "Pembeli duduk di depan warung, penjual di balik meja",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/warung-3.webp",
+          "alt": "Penjual warung di balik deretan stoples",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Satu lampu neon di pinggir jalan gelap. Siapa saja yang singgah, dan apa yang mereka ceritakan sambil menunggu kopi.",
+      "title": "Warung Malam",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "20XX"
+    },
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Video Editing",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": false,
+      "genre": null,
+      "poster": {
+        "src": "/stills/meja-1.webp",
+        "alt": "Editor bekerja di depan dua monitor di ruang gelap",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/meja-potong.mp4",
+      "role": "[Role]",
+      "section": "short",
+      "slug": "meja-potong",
+      "stills": [
+        {
+          "src": "/stills/meja-1.webp",
+          "alt": "Editor bekerja di depan dua monitor di ruang gelap",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/meja-2.webp",
+          "alt": "Editor dari samping, layar memantulkan cahaya ke meja",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/meja-3.webp",
+          "alt": "Tangan di atas keyboard di depan monitor",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Reel penyuntingan: ritme, jeda, dan potongan yang tidak terasa sebagai potongan.",
+      "title": "Meja Potong",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "20XX"
+    },
+    {
+      "btsImages": null,
+      "btsNote": null,
+      "category": "Short Film",
+      "crew": null,
+      "director": null,
+      "dop": null,
+      "duration": null,
+      "editor": null,
+      "featured": false,
+      "genre": null,
+      "poster": {
+        "src": "/stills/bioskop-1.webp",
+        "alt": "Satu penonton di antara kursi merah kosong, proyektor menyala di belakang",
+        "focusX": 0.55,
+        "focusY": 0.5
+      },
+      "preview": "/media/previews/baris-kosong.mp4",
+      "role": "[Role]",
+      "section": "short",
+      "slug": "baris-kosong",
+      "stills": [
+        {
+          "src": "/stills/bioskop-1.webp",
+          "alt": "Satu penonton di antara kursi merah kosong, proyektor menyala di belakang",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/bioskop-2.webp",
+          "alt": "Layar putih bioskop dilihat dari kursi belakang",
+          "focusX": 0.5,
+          "focusY": 0.5
+        },
+        {
+          "src": "/stills/bioskop-3.webp",
+          "alt": "Penonton tunggal di kursi merah dari samping",
+          "focusX": 0.5,
+          "focusY": 0.5
+        }
+      ],
+      "synopsis": "Pemutaran terakhir di bioskop yang akan ditutup. Penontonnya satu orang, dan ia sudah hafal seluruh dialognya.",
+      "title": "Baris Kosong",
+      "trailerFile": null,
+      "trailerUrl": "",
+      "year": "20XX"
+    }
+  ],
+  "site": {
+    "aboutImage": {
+      "src": "/stills/setfilm-1.webp",
+      "alt": "Suasana set film dengan kamera, lampu, dan boom",
+      "focusX": 0.5,
+      "focusY": 0.5
+    },
+    "brand": "Lazuardi Fadillah",
+    "clip": "/media/clip-contoh.mp4",
+    "contactImage": {
+      "src": "/stills/punggung-1.webp",
+      "alt": "Seorang pria bermantel gelap berdiri membelakangi kamera di depan dinding ubin",
+      "focusX": 0.5,
+      "focusY": 0.3
+    },
+    "email": "[email@domain.com]",
+    "formEndpoint": null,
+    "location": "[Kota, Negara]",
+    "name": "Lazuardi Fadillah",
+    "order": null,
+    "showPlaceholderNotice": true,
+    "showreel": null,
+    "socials": null,
+    "tagline": "Every Frame Tells a Story."
+  },
+  "revision": "initial"
+}

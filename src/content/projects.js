@@ -1,5 +1,5 @@
 /**
- * Data contoh. Saat CMS aktif, isinya diganti data dari Sanity (lihat src/cms).
+ * Data contoh. Saat CMS aktif, isinya diganti data dari Studio (lihat src/cms).
  * DAFTAR KARYA
  * ------------
  * Satu objek = satu film = satu halaman detail di /portfolio/<slug>.

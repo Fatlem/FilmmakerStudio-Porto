@@ -1,4 +1,5 @@
 {
+  "functions": {"api/content.js":{"includeFiles":"public/published.json"}},
   "rewrites": [
     {
       "source": "/studio",

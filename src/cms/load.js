@@ -2,30 +2,8 @@ import { about, setAbout } from '../content/about.js';
 import { setAwards } from '../content/awards.js';
 import { setProjects } from '../content/projects.js';
 import { setSite, site } from '../content/site.js';
-import { cms } from './config.js';
-import { readPublished } from './published.js';
-
-const CACHE = `fp-cms-${cms.projectId}-${cms.dataset}`;
-const round = Math.round;
-const SAMPLE_CLIP = site.clip;
-
-/** Gambar Sanity -> { src, alt, focusX, focusY }. Crop dan titik fokus dari editor ikut dipakai. */
-export function toImage(i, alt = '') {
-  if (!i?.asset?.url) return null;
-  const { url, w, h } = i.asset;
-  const c = { top: 0, left: 0, bottom: 0, right: 0, ...i.crop };
-  const cropped = c.top + c.left + c.bottom + c.right > 0.001;
-  const cw = 1 - c.left - c.right;
-  const ch = 1 - c.top - c.bottom;
-  const inside = (v, start, size) => Math.min(1, Math.max(0, (v - start) / size));
-  return {
-    src: cropped ? `${url}?rect=${round(c.left * w)},${round(c.top * h)},${round(cw * w)},${round(ch * h)}` : url,
-    alt: i.alt || alt,
-    focusX: inside(i.hotspot?.x ?? 0.5, c.left, cw),
-    focusY: inside(i.hotspot?.y ?? 0.5, c.top, ch),
-  };
-}
-
+const CACHE = 'studio-content-v1';
+const toImage = (i, alt='') => i?.src ? {...i, alt:i.alt || alt} : null;
 const images = (list, alt) => (list || []).map((i) => toImage(i, alt)).filter(Boolean);
 const rows = (list) => (list || []).filter((x) => x.title || x.place);
 
@@ -53,8 +31,7 @@ export function applyContent(d) {
     name: s.name || '',
     tagline: s.tagline || site.tagline,
     showreel: s.showreel || '',
-    // selama keterangan placeholder masih menyala, clip contoh mengisi tempat yang kosong
-    clip: s.clip || (s.showPlaceholderNotice ? SAMPLE_CLIP : ''),
+    clip: s.clip || '',
     formEndpoint: s.formEndpoint || '',
     contact: { email: s.email || '', location: s.location || '', image: toImage(s.contactImage) },
     aboutImage: toImage(s.aboutImage),
@@ -88,11 +65,8 @@ async function localContent(path) {
 }
 
 export async function loadContent() {
-  if (!cms.enabled) return;
   try {
-    const data = import.meta.env.VERCEL_BUILD
-      ? await localContent('/api/content')
-      : await readPublished(cms);
+    const data = await localContent('/api/content');
     applyContent(data);
     try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch { /* storage disabled */ }
     return;

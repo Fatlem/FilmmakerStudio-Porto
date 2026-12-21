@@ -1,5 +1,5 @@
 /**
- * Data contoh. Saat CMS aktif, isinya diganti data dari Sanity (lihat src/cms).
+ * Data contoh. Saat CMS aktif, isinya diganti data dari Studio (lihat src/cms).
  * IDENTITAS & KONTAK
  * ------------------
  * Semua teks dalam [kurung siku] adalah placeholder. Di halaman, placeholder

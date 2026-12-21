@@ -1,22 +1,17 @@
 /** Placeholder = teks yang diawali kurung siku, mis. "[Nama Director]". */
 export const isPlaceholder = (v) => typeof v === 'string' && v.trim().startsWith('[');
 
-/** Gambar dari CMS diperkecil langsung oleh server gambar Sanity. */
-const isCms = (path) => path?.startsWith('https://cdn.sanity.io/images/');
-const cmsSize = (path, w) => `${path}${path.includes('?') ? '&' : '?'}w=${w}&fit=max&auto=format&q=80`;
-
 /** Menambahkan base path untuk file di /public. */
 export const asset = (path) =>
-  isCms(path) ? cmsSize(path, 1600) : !path || /^(https?:|data:|blob:)/.test(path) ? path : import.meta.env.BASE_URL + path.replace(/^\//, '');
+  !path || /^(https?:|data:|blob:)/.test(path) ? path : import.meta.env.BASE_URL + path.replace(/^\//, '');
 
 /** Still bawaan punya tiga ukuran. Gambar milik sendiri dipakai apa adanya. */
 export const srcSet = (path) => {
-  if (isCms(path)) return [640, 1100, 1600, 2200].map((w) => `${cmsSize(path, w)} ${w}w`).join(', ');
   if (!path?.startsWith('/stills/')) return undefined;
   const b = path.replace(/\.webp$/, '');
   return `${asset(`${b}-640.webp`)} 640w, ${asset(`${b}-1100.webp`)} 1100w, ${asset(path)} 1600w`;
 };
-export const sized = (path, w) => (isCms(path) ? cmsSize(path, w) : asset(path?.startsWith('/stills/') ? path.replace(/\.webp$/, `-${w}.webp`) : path));
+export const sized = (path, w) => (asset(path?.startsWith('/stills/') ? path.replace(/\.webp$/, `-${w}.webp`) : path));
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

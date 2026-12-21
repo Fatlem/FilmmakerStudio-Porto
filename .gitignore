@@ -3,3 +3,6 @@ dist
 .env*
 !.env.example
 .vercel
+
+.studio/
+public/uploads/
