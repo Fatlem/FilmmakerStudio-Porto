@@ -1,9 +1,9 @@
 :root {
-  --bg: #fff;
-  --bg-2: #f2f2f2;
-  --text: #141413;
-  --muted: #626262;
-  --line: #ddd;
+  --bg: #050505;
+  --bg-2: #161616;
+  --text: #f4f3ef;
+  --muted: #9c9c98;
+  --line: #2c2c2b;
   --serif: 'Libre Caslon Display', 'Times New Roman', serif;
   --sans: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
   --pad: clamp(16px, 2.4vw, 40px);
@@ -12,7 +12,7 @@
   --header: 68px;
   --ease: cubic-bezier(.2, .7, .1, 1);
   --shut: cubic-bezier(.7, 0, .2, 1);
-  color-scheme: light;
+  color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; scrollbar-color: #444 var(--bg); }
@@ -58,7 +58,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .header.is-solid { background: var(--bg); }
 .brand { font: 400 22px/1 var(--serif); justify-self: start; position: relative; z-index: 2; padding-block: 12px; }
 .nav { display: flex; gap: clamp(16px, 1.9vw, 30px); }
-.nav a { color: #444; padding-block: 12px; transition: color .3s; }
+.nav a { color: var(--muted); padding-block: 12px; transition: color .3s; }
 .nav a:hover, .nav a[aria-current] { color: var(--text); }
 .clock { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
 .menu-btn { display: none; position: relative; z-index: 2; min-height: 44px; padding-left: 20px; }
@@ -69,7 +69,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 }
 .menu.is-open { clip-path: inset(0); visibility: visible; transition: clip-path .6s var(--shut); }
 .menu nav { display: grid; }
-.menu nav a { font: 400 clamp(46px, 14.5vw, 84px)/1.12 var(--serif); color: #555; opacity: 0; transform: translateY(24px); }
+.menu nav a { font: 400 clamp(46px, 14.5vw, 84px)/1.12 var(--serif); color: var(--muted); opacity: 0; transform: translateY(24px); }
 .menu nav a[aria-current] { color: var(--text); }
 .menu.is-open nav a { opacity: 1; transform: none; transition: opacity .6s, transform .8s var(--ease); transition-delay: calc(.16s + var(--i) * 55ms); }
 
@@ -93,7 +93,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 @keyframes fade { from { opacity: 0; } }
 
 /* Transisi gerbang */
-.gate { position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:white;color:#141413;opacity:0;pointer-events:none;transition:opacity .42s ease; }
+.gate { position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--text);opacity:0;pointer-events:none;transition:opacity .42s ease; }
 .gate.closed { opacity:1;pointer-events:auto;transition-duration:.3s; }
 
 /* Loader */
@@ -143,7 +143,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 #intro {
   position: fixed; inset: 0; z-index: 500; display: grid; place-items: center;
-  background: white; color: #141413; transition: opacity .6s ease;
+  background: var(--bg); color: var(--text); transition: opacity .6s ease;
   pointer-events: none;
 }
 #intro span {
@@ -159,31 +159,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 @media (max-width: 700px) and (orientation: portrait) { #intro span { font-size: 11.6vw; } }
 @media (prefers-reduced-motion: reduce) { #intro { display: none; } }
 
-/* Keep the hit area fixed while the label moves. */
-.motion-label {
-  transition: translate .58s cubic-bezier(.22,.7,.26,1), opacity .48s ease, filter .48s ease;
-}
-:is(.header,.mast,.film-tile h2) .motion-label {
-  background: linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;
-  transition-property: translate, opacity, filter, background-size;
-  transition-duration: .58s, .48s, .48s, .55s;
-}
-.header [aria-current] .motion-label,
-:is(.header,.mast) :is(a,button):is(:hover,:focus-visible) .motion-label,
-.film-tile:is(:hover,:focus-within) h2 .motion-label { background-size:100% 1px; }
-
-@media (prefers-reduced-motion:no-preference) {
-  :is(a,button):focus-visible .motion-label { translate: min(.14em, 6px) 0; }
-  @media (hover:hover) {
-    :is(a,button):hover .motion-label,
-    .film-tile:hover h2 .motion-label {
-      translate: min(.14em, 6px) 0;
-      opacity: .88;
-    }
-  }
+/* Garis bawah hanya menandai halaman yang sedang dibuka. */
+.header [aria-current] .motion-label {
+  background: linear-gradient(currentColor,currentColor) left bottom / 100% 1px no-repeat;
 }
 
-/* A short version of the opening title, with the same left-to-right blur. */
+/* Judul saat menu dibuka: gerak pembuka yang sama, lebih kuat. */
 .gate > .motion-label {
   max-width: 92vw;
   font: 400 min(5.3vw, 11vh)/1.08 var(--serif);
@@ -197,24 +178,30 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .gate .letter-run > span,
-  .screening dialog[open] a .letter-run > span,
+  .mast-menu[open] a .letter-run > span,
   .menu.is-open a .letter-run > span {
     display: inline-block;
     white-space: pre;
-    animation: letter-sweep .74s cubic-bezier(.2,.7,.12,1) both;
-    animation-delay: calc(.21s + var(--step) * .64s);
+    animation: menu-sweep .95s cubic-bezier(.2,.7,.12,1) both;
+    animation-delay: calc(.18s + var(--step) * .72s);
   }
-  .screening dialog[open] a .letter-run > span,
+  .mast-menu[open] a .letter-run > span,
   .menu.is-open a .letter-run > span {
-    animation-duration: .62s;
-    animation-delay: calc(.11s + var(--step) * .47s);
+    animation-duration: .85s;
+    animation-delay: calc(.1s + var(--i, 0) * .09s + var(--step) * .55s);
   }
-  .motion-label.pressed .letter-run > span {
-    animation: label-reveal .49s var(--ease) both;
-    animation-delay: calc(var(--step) * .42s);
+
+  /* Hover dan fokus: sapuan blur dari kiri ke kanan, tebal di tengah dan halus di tepinya. */
+  .motion-label.sweep .letter-run > span {
+    animation: label-sweep .65s ease-in-out both;
+    animation-delay: calc(var(--step) * .7s);
   }
 }
-@keyframes label-reveal {
-  from { opacity: .12; filter: blur(4px); }
-  to { opacity: 1; filter: blur(0); }
+@keyframes menu-sweep {
+  from { opacity: 0; transform: translateX(-.75em); filter: blur(16px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes label-sweep {
+  0%, 100% { opacity: 1; filter: blur(0); }
+  50% { opacity: .95; filter: blur(.17em); }
 }

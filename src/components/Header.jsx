@@ -1,7 +1,6 @@
 import MotionLabel from './MotionLabel.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { getProject, sectionOf } from '../content/projects.js';
 import { nav, site } from '../content/site.js';
 import Link from './Link.jsx';
 import Ph from './Ph.jsx';
@@ -48,10 +47,7 @@ export default function Header() {
     return () => { document.removeEventListener('keydown', key); wide.removeEventListener('change', close); lock(false); };
   }, [open, lock]);
 
-  // di halaman detail film, menu asal film itu yang menyala
-  const film = pathname.startsWith('/portfolio/') && getProject(pathname.split('/')[2]);
-  const here = film ? (sectionOf(film) === 'short' ? '/short-movie' : '/commercial') : pathname;
-  const current = (to) => (here === to ? 'page' : undefined);
+  const current = (to) => (pathname === to || pathname.startsWith(`${to}/`) ? 'page' : undefined);
 
   return (
     <header className={`header ${hidden && !open ? 'is-hidden' : ''} ${solid || open ? 'is-solid' : ''}`}>
