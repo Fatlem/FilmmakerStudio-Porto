@@ -15,6 +15,7 @@ export default function Home() {
   function open(label) {
     setMenu(label);
     panel.current.showModal();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.current.animate([{opacity:0,filter:'blur(8px)',translate:'0 12px'},{opacity:1,filter:'blur(0)',translate:'0 0'}],{duration:480,easing:'ease-out'})
   }
   const reel =
     active === null
@@ -52,13 +53,13 @@ export default function Home() {
         <Link
           key={p.slug}
           to={'/portfolio/' + p.slug}
-          className="floating"
+          className="floating" style={{"--delay":i*65+"ms"}}
           onFocus={() => setActive(i)}
           onBlur={() => setActive(null)}
           onPointerEnter={() => setActive(i)}
           onPointerLeave={() => setActive(null)}
         >
-          <span className="line">{p.title}</span>
+          <span className="line motion-label">{p.title}</span>
         </Link>
       ))}
       <dialog

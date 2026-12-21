@@ -1,5 +1,5 @@
 /**
- * Data contoh. Saat CMS aktif, isinya diganti data dari Sanity (lihat src/cms).
+ * Data contoh. Saat CMS aktif, isinya diganti data dari Studio (lihat src/cms).
  * HALAMAN ABOUT
  * Teks [dalam kurung siku] adalah placeholder. Bagian `approach` adalah draf
  * umum yang aman dipakai, tapi sebaiknya ditulis ulang dengan kata-kata sendiri.

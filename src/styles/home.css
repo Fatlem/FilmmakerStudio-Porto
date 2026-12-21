@@ -194,3 +194,13 @@
     animation: none;
   }
 }
+
+.motion-label { display:inline-block; }
+@media(prefers-reduced-motion:no-preference){
+ body:has(#intro:not(.finished)) .screening :is(.mast,.floating){opacity:0}
+ .screening :is(.mast,.floating){transition:opacity .62s var(--delay,0ms) ease}
+ .screening dialog[open]::backdrop{animation:fade .35s ease both}
+ .screening:has(.floating:hover) .floating:not(:hover,:focus-visible){opacity:.64;transition-delay:0s}
+ .screening h1{transition:filter .48s ease,opacity .48s ease}
+ .screening:has(.floating:is(:hover,:focus-visible)) h1{filter:blur(2px);opacity:.65}
+}
