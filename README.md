@@ -4,7 +4,7 @@ Website portofolio React, Studio khusus di /studio dan API Vercel. Semua konten 
 
 ## Penggunaan
 
-Buka /studio dan masukkan kata sandi. Edit identitas, urutan film, klip, biografi, penghargaan, dan kontak. Tekan **Terbitkan** untuk menyimpan semua perubahan. Draf hanya berada dalam memori tab. Jika editor lain menerbitkan perubahan lebih dulu, muat ulang sebelum menyunting lagi.
+Buka /studio dan masukkan kata sandi. Edit identitas, urutan film, klip, biografi, penghargaan, dan kontak. Tekan **Terbitkan** untuk menyimpan semua perubahan. Studio memeriksa versi publik setelah penyimpanan. Tunggu hingga status Berhasil diterbitkan muncul sebelum memuat ulang. Draf hanya berada dalam memori tab. Jika editor lain menerbitkan perubahan lebih dulu, muat ulang sebelum menyunting lagi.
 
 Di Beranda, pilih maksimal enam poster sesuai urutan yang diinginkan. Kosongkan pilihan untuk mode otomatis. Di Film, pilih Short Movie atau Commercial. Alamat film harus unik, memakai huruf kecil, angka dan tanda hubung. Mengganti alamat akan mengubah URL detail. Untuk cuplikan otomatis gunakan MP4 H.264 atau WebM mendatar 16:9. Film penuh bisa berupa file, tautan YouTube, atau Vimeo. Klip berhenti di luar layar dan preferensi pengurangan gerak menonaktifkan putar otomatis.
 
@@ -23,4 +23,3 @@ node -e "const c=require('node:crypto'),p=c.randomBytes(24).toString('base64url'
 ```
 
 API /api/content membaca portfolio/content.json dari Blob. Jika belum ada publikasi, situs menggunakan public/published.json. File ini juga menjadi cadangan awal ketika layanan gagal tanpa cache kunjungan. Perbarui salinan cadangan setelah perubahan besar. Editor menggunakan /api/upload untuk mengunggah langsung ke penyimpanan.
-

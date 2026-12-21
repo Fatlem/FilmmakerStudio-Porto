@@ -270,7 +270,7 @@ function Studio() {
         <a href="/" target="_blank" rel="noreferrer">
           Lihat situs ↗
         </a>
-        <span role="status">{busy ? 'Memproses…' : msg}</span>
+        <span role="status">{msg || (busy ? 'Memproses…' : '')}</span>
         <button
           disabled={busy}
           onClick={() => {
@@ -299,9 +299,21 @@ function Studio() {
                 const film = films.find((p) => p.slug === a.projectSlug);
                 a.film = film ? { slug: film.slug, title: film.title } : null;
               }
-              set(await post(key, output));
+              const saved = await post(key, output);
+              set(saved);
               mark(false);
-              say('Berhasil diterbitkan');
+              say('Tersimpan · menunggu situs…');
+              for (const delay of [0, 1000, 1800, 3000, 5000, 8000]) {
+                await new Promise(resolve => setTimeout(resolve, delay));
+                try {
+                  const response = await fetch('/api/content', {cache: 'no-store', signal: AbortSignal.timeout(3500)});
+                  if (response.ok && (await response.json()).revision === saved.revision) {
+                    say('Berhasil diterbitkan');
+                    return;
+                  }
+                } catch { /* Connection may recover on the next check. */ }
+              }
+              say('Tersimpan. Periksa situs lagi dalam satu menit.');
             })
           }
         >
