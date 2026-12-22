@@ -345,3 +345,21 @@ body:has(.gate.closed) .mast-menu[open]::backdrop { opacity: 0; transition-durat
   .film-step.is-prev { left: 14px; }
   .film-step.is-next { right: 14px; }
 }
+.film-player.is-idle,
+.film-player.is-idle * { cursor: none; }
+.film-player.is-idle :is(h1, .film-step) { opacity: 0; filter: blur(8px); pointer-events: none; }
+.backdrop .peek {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: clip-path .7s cubic-bezier(.8, 0, .2, 1), filter .7s cubic-bezier(.8, 0, .2, 1);
+}
+.backdrop .peek.from-left { clip-path: inset(0 100% 0 0); }
+.backdrop .peek.from-right { clip-path: inset(0 0 0 100%); }
+.backdrop .peek.is-peek { z-index: 3; filter: blur(20px); }
+.backdrop .peek.from-left.is-peek { clip-path: inset(0 80% 0 0); }
+.backdrop .peek.from-right.is-peek { clip-path: inset(0 0 0 80%); }
+.backdrop .peek.is-full { z-index: 2; clip-path: inset(0); }
+@media (prefers-reduced-motion: reduce) {
+  .backdrop .peek { transition: none; }
+}

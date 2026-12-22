@@ -5,7 +5,7 @@ export function previewFor(p) {
   return p.preview || (source?.type === 'file' && source.src) || '';
 }
 
-export default function Preview({ src, enabled = true }) {
+export default function Preview({ src, enabled = true, focusX }) {
   const ref = useRef(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -32,6 +32,7 @@ export default function Preview({ src, enabled = true }) {
       playsInline
       loop
       aria-hidden="true"
+      style={focusX === undefined || focusX === null ? undefined : { objectPosition: `${focusX * 100}% 50%` }}
       onPlaying={() => setReady(true)}
       onError={() => setReady(false)}
     />

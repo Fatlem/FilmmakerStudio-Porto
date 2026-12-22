@@ -20,6 +20,7 @@ export default function FilmPlayer({ film, prev, next }) {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [idle, setIdle] = useState(false);
   const ready = src && !failed;
 
   useEffect(() => {
@@ -41,12 +42,32 @@ export default function FilmPlayer({ film, prev, next }) {
     return () => document.removeEventListener('keydown', key);
   }, [info]);
 
+  // Judul, prev dan next memudar bersama kursor setelah mouse diam sebentar.
+  useEffect(() => {
+    if (info) { setIdle(false); return undefined; }
+    let timer = 0;
+    const wake = () => { setIdle(false); clearTimeout(timer); timer = setTimeout(() => setIdle(true), 2500); };
+    const leave = () => { clearTimeout(timer); setIdle(true); };
+    wake();
+    window.addEventListener('pointermove', wake, { passive: true });
+    window.addEventListener('pointerdown', wake);
+    window.addEventListener('keydown', wake);
+    document.documentElement.addEventListener('pointerleave', leave);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointermove', wake);
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('keydown', wake);
+      document.documentElement.removeEventListener('pointerleave', leave);
+    };
+  }, [info]);
+
   const toggle = () => {
     const v = video.current;
     if (v.paused) v.play().catch(() => {}); else v.pause();
   };
   return (
-    <section className={`screening film-player ${info ? 'is-info' : ''}`}>
+    <section className={`screening film-player ${info ? 'is-info' : ''} ${idle ? 'is-idle' : ''}`}>
       <div className="backdrop">
         <Still className="lit" src={film.poster} alt={film.posterAlt} focusX={film.focusX} focusY={film.focusY} eager />
         {ready && (

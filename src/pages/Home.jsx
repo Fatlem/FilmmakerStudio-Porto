@@ -1,5 +1,5 @@
 import MotionLabel from '../components/MotionLabel.jsx';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { projects } from '../content/projects';
 import { site } from '../content/site';
 import Link from '../components/Link';
@@ -14,31 +14,44 @@ export default function Home() {
   const [active, setActive] = useState(null);
   // klik pertama memilih film dan mengganti judulnya dengan "See project", klik berikutnya membukanya
   const [picked, setPicked] = useState(null);
-  const shown = picked ?? active;
   const reel = site.showreel || site.clip || (films[0] && previewFor(films[0]));
-  const selected = shown === null ? reel : previewFor(films[shown]);
-  const sources = [...new Set([reel, ...films.map(previewFor)].filter(Boolean))];
+  // Film yang disorot mengintip dari sisi layar tempat judulnya berada, lalu menyapu penuh saat dipilih.
+  const titles = useRef(null);
+  const [sides, setSides] = useState([]);
+  useLayoutEffect(() => {
+    const measure = () => setSides([...titles.current.querySelectorAll('.floating')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left + r.width / 2 < window.innerWidth / 2 ? 'left' : 'right';
+    }));
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [films.length]);
   return (
     <section
+      ref={titles}
       className="screening"
       onClick={(e) => { if (!e.target.closest('.floating')) setPicked(null); }}
       onKeyDown={(e) => { if (e.key === 'Escape') setPicked(null); }}
     >
       <div className="backdrop" aria-hidden="true">
+        <Still
+          className="lit"
+          src={films[0]?.poster || site.aboutImage?.src || '/stills/bioskop-2.webp'}
+          focusX={films[0]?.focusX}
+          focusY={films[0]?.focusY}
+          eager
+        />
+        {reel && <Preview src={reel} enabled={picked === null} focusX={site.showreel || site.clip ? site.showreelFocusX : films[0]?.focusX} />}
         {films.map((p, i) => (
-          <Still
+          <div
             key={p.slug}
-            src={p.poster}
-            focusX={p.focusX}
-            focusY={p.focusY}
-            eager={i === 0 || shown === i}
-            className={(shown ?? 0) === i ? 'lit' : ''}
-          />
+            className={`peek from-${sides[i] || 'right'} ${picked === i ? 'is-full' : active === i ? 'is-peek' : ''}`}
+          >
+            <Still className="lit" src={p.poster} focusX={p.focusX} focusY={p.focusY} eager={active === i || picked === i} />
+            <Preview src={previewFor(p)} enabled={active === i || picked === i} focusX={p.focusX} />
+          </div>
         ))}
-        {!films.length && (
-          <Still className="lit" src={site.aboutImage?.src || '/stills/bioskop-2.webp'} eager />
-        )}
-        {sources.map(src => <Preview key={src} src={src} enabled={selected === src} />)}
       </div>
       <Mast />
       <h1>{site.name || site.brand}</h1>
