@@ -195,7 +195,7 @@ body :is(.nav a,.clock,.menu nav a){color:inherit;min-width:auto}
 .catalog .vcard{--text:white;--bg:#111}
 .catalog .menu nav a{font-size:min(13vw,76px)}
 
-.preview { opacity:0; transition:opacity .55s ease; pointer-events:none; }
+.preview { opacity:0; transition:opacity 1.1s ease; pointer-events:none; }
 .preview.lit { opacity:1; }
 
 /* Detail film dari Short Movie dan Commercial */

@@ -93,8 +93,13 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 @keyframes fade { from { opacity: 0; } }
 
 /* Transisi gerbang */
-.gate { position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--text);opacity:0;pointer-events:none;transition:opacity .42s ease; }
-.gate.closed { opacity:1;pointer-events:auto;transition-duration:.3s; }
+.gate { position:fixed;inset:0 auto 0 0;width:100vw;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--text);opacity:0;pointer-events:none;transition:opacity .8s ease; }
+.gate.closed { opacity:1;pointer-events:auto;transition-duration:.4s; }
+.gate.now { transition:none; }
+.gate.under { z-index:55; }
+.gate.open > .motion-label { opacity:0;filter:blur(10px);transition:opacity .4s ease,filter .4s ease; }
+/* scrollbar tidak ikut muncul di tengah transisi */
+html:has(.gate.closed) { scrollbar-color:var(--bg) var(--bg); }
 
 /* Loader */
 .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; }

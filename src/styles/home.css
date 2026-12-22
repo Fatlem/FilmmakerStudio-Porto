@@ -223,7 +223,7 @@
   .mast-menu[open]::backdrop { opacity: 0; }
 }
 body:has(.gate.closed) .mast-menu[open],
-body:has(.gate.closed) .mast-menu[open]::backdrop { opacity: 0; }
+body:has(.gate.closed) .mast-menu[open]::backdrop { opacity: 0; transition-duration: .34s; }
 @media (prefers-reduced-motion:reduce) {
   .mast-menu::backdrop { transition: none; }
 }

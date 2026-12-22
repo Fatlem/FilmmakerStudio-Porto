@@ -12,8 +12,25 @@ import { clamp, prefersReducedMotion } from '../lib/utils.js';
 const Ctx = createContext(null);
 export const useMotion = () => useContext(Ctx);
 const CLOSE = 420;
-const REVEAL = 1650;
+const REVEAL = 1450;
 const SOFT = 260;
+const EASE = 'cubic-bezier(.2, .7, .1, 1)';
+
+/** Beranda dan pemutar film tidak memakai menu atas. */
+const bare = (path) => path === '/' || path.startsWith('/portfolio/');
+
+/** Selesai saat gambar yang langsung terlihat sudah siap, atau saat batas waktunya habis. */
+function imagesReady(limit) {
+  const seen = [...document.querySelectorAll('#main img')].filter((img) => {
+    const r = img.getBoundingClientRect();
+    return r.width && r.top < window.innerHeight && r.bottom > 0;
+  });
+  seen.forEach((img) => { img.loading = 'eager'; });
+  return Promise.race([
+    Promise.all(seen.map((img) => img.decode().catch(() => {}))),
+    new Promise((done) => { setTimeout(done, limit); }),
+  ]);
+}
 
 export function MotionProvider({ children }) {
   const navigate = useNavigate();
@@ -21,11 +38,13 @@ export function MotionProvider({ children }) {
   const type = useNavigationType();
   const [gate, setGate] = useState('open');
   const [title, setTitle] = useState('');
+  const [under, setUnder] = useState(false); // menu atas tetap terlihat selama transisi
   const lenis = useRef(null);
   const positions = useRef(new Map());
   const first = useRef(true);
   const timer = useRef(0);
   const soft = useRef(false);
+  const turn = useRef(0); // klik baru membatalkan pembukaan yang masih menunggu
   // halaman terakhir di luar film, tujuan tombol Close
   const origin = useRef('/');
 
@@ -40,9 +59,12 @@ export function MotionProvider({ children }) {
   const go = useCallback((to, label, gentle = false) => {
     if (prefersReducedMotion()) { navigate(to); return; }
     clearTimeout(timer.current);
+    turn.current += 1;
     soft.current = gentle;
     setTitle(gentle ? '' : label || '');
-    setGate('closed');
+    setUnder(!bare(window.location.pathname) && !bare(to));
+    // menu layar penuh sudah menutup halaman: gerbang langsung hitam di belakangnya, tanpa kedipan
+    setGate(document.querySelector('.mast-menu[open], .menu.is-open') ? 'closed now' : 'closed');
     timer.current = setTimeout(() => navigate(to), gentle ? SOFT : CLOSE);
   }, [navigate]);
 
@@ -68,32 +90,44 @@ export function MotionProvider({ children }) {
     if (first.current) { first.current = false; return undefined; }
     document.getElementById('main')?.focus({ preventScroll: true });
     clearTimeout(timer.current);
-    // kembali: halaman muncul dari blur ke tajam sambil layar terang lagi
-    if (soft.current) {
+    const main = document.getElementById('main');
+    const still = prefersReducedMotion();
+    // tombol Back browser: tanpa gerbang, halaman cukup muncul perlahan
+    if (type === 'POP') {
       soft.current = false;
-      document.getElementById('main')?.animate(
-        [{ filter: 'blur(14px)', transform: 'translateY(14px)' }, { filter: 'blur(0)', transform: 'none' }],
-        { duration: 900, easing: 'cubic-bezier(.2, .7, .1, 1)' },
-      );
+      setGate('open');
+      if (!still) main?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-out' });
+      return undefined;
     }
-    const t = setTimeout(() => setGate('open'), type === 'POP' || !title ? 60 : REVEAL);
-    return () => clearTimeout(t);
+    // gerbang dibuka setelah judul selesai dan gambar siap, lalu halaman naik ke tempatnya
+    const from = soft.current ? { filter: 'blur(14px)', transform: 'translateY(14px)' } : { transform: 'translateY(26px)' };
+    const to = soft.current ? { filter: 'blur(0)', transform: 'none' } : { transform: 'none' };
+    const hold = title ? REVEAL : 60;
+    soft.current = false;
+    const mine = turn.current;
+    Promise.all([new Promise((done) => { setTimeout(done, hold); }), imagesReady(hold + 800)]).then(() => {
+      if (turn.current !== mine) return;
+      setGate('open');
+      if (!still && !bare(location.pathname)) main?.animate([from, to], { duration: 950, easing: EASE });
+    });
+    return undefined;
   }, [location.pathname]); // eslint-disable-line
 
-  useReveal(location.pathname);
+  useReveal(location.pathname, gate === 'open');
   const value = useMemo(() => ({ go, lock, origin }), [go, lock]);
 
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div className={`gate ${gate}`} aria-hidden="true" onTransitionEnd={e => { if (e.target === e.currentTarget && gate === 'open') setTitle(''); }}>{title && <MotionLabel key={title}>{title}</MotionLabel>}</div>
+      <div className={`gate ${gate} ${under ? 'under' : ''}`} aria-hidden="true" onTransitionEnd={e => { if (e.target === e.currentTarget && gate === 'open') setTitle(''); }}>{title && <MotionLabel key={title}>{title}</MotionLabel>}</div>
     </Ctx.Provider>
   );
 }
 
 /** Elemen [data-reveal] mendapat kelas .in sekali; [data-parallax] bergeser halus. */
-function useReveal(path) {
+function useReveal(path, open) {
   useEffect(() => {
+    if (!open) return undefined; // mulai saat halaman terlihat
     const reduced = prefersReducedMotion();
     const root = document.getElementById('main');
     if (!root) return undefined;
@@ -122,5 +156,5 @@ function useReveal(path) {
       io.disconnect(); mo.disconnect(); cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll);
     };
-  }, [path]);
+  }, [path, open]);
 }
