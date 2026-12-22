@@ -31,6 +31,7 @@ export function applyContent(d) {
     name: s.name || '',
     tagline: s.tagline || site.tagline,
     showreel: s.showreel || '',
+    showreelFocusX: typeof s.showreelFocusX === 'number' ? s.showreelFocusX : undefined,
     clip: s.clip || '',
     formEndpoint: s.formEndpoint || '',
     contact: { email: s.email || '', location: s.location || '', image: toImage(s.contactImage) },

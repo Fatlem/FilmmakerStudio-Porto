@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/instrument-sans';
+import '@fontsource/libre-caslon-display/index.css';
 import './studio.css';
 import { Achievement, Biograph, Contact, Film, Films, Homepage, isBlank, slugify } from './pages.jsx';
 import { Confirm, Notice, Studio, fixUrl } from './ui.jsx';

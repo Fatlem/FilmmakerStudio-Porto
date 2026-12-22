@@ -290,7 +290,8 @@ export function Video({ label, hint, value, onLink, onFile }) {
 }
 
 /** Titik fokus video untuk layar tegak: HP hanya menampilkan potongan tengah video mendatar. */
-const PHONE = 9 / 19.5;
+// Area halaman di HP: layar 9:19,5 dikurangi bilah status dan bilah browser di bawah.
+const PHONE = 9 / (19.5 * 0.78);
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function Framing({ src, of, k }) {
@@ -385,7 +386,14 @@ export function Framing({ src, of, k }) {
           <div className="framing-scale"><span>Kiri</span><span>Tengah</span><span>Kanan</span></div>
         </div>
         <div className="phone" aria-label="Pratinjau di HP">
-          <video ref={phone} src={src} muted loop autoPlay playsInline style={{ objectPosition: `${x * 100}% 50%` }} />
+          <div className="screen">
+            <span className="statusbar" />
+            <div className="web">
+              <video ref={phone} src={src} muted loop autoPlay playsInline style={{ objectPosition: `${x * 100}% 50%` }} />
+              <strong>{of.name || of.brand}</strong>
+            </div>
+            <span className="browserbar"><i /></span>
+          </div>
         </div>
       </div>
     </div>
