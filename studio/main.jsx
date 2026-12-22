@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { upload as blobUpload } from '@vercel/blob/client';
 import '@fontsource-variable/instrument-sans';
 import './studio.css';
 import { Achievement, Biograph, Contact, Film, Films, Homepage, isBlank, slugify } from './pages.jsx';
@@ -24,12 +23,29 @@ async function sendMedia(file, video, key, onProgress) {
   const ext = EXT[file.type];
   if (!ext || file.type.startsWith('video') !== !!video)
     throw Error(`“${file.name}” tidak bisa dipakai. ${video ? 'Video harus MP4 atau WebM.' : 'Gambar harus JPG, PNG, atau WebP.'}`);
-  if (file.size > 104857600) throw Error(`“${file.name}” terlalu besar, batasnya 100 MB.${video ? ' Untuk film panjang, pakai tautan YouTube atau Vimeo.' : ''}`);
+  if (file.size > (LOCAL ? 104857600 : 52428800)) throw Error(`“${file.name}” terlalu besar, batasnya ${LOCAL ? 100 : 50} MB.${video ? ' Untuk film panjang, pakai tautan YouTube atau Vimeo.' : ''}`);
   if (LOCAL) return (await read(await fetch('/api/upload', { method: 'POST', body: file, headers: headers(key) }))).url;
-  return (await blobUpload('media/' + crypto.randomUUID() + '.' + ext, file, {
-    access: 'public', handleUploadUrl: '/api/upload', headers: headers(key),
-    multipart: file.size > 5000000, onUploadProgress: (p) => onProgress(p.percentage),
-  })).url;
+  const { signedUrl, url } = await read(await fetch('/api/upload', {
+    method: 'POST', headers: { ...headers(key), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: file.type, size: file.size }),
+  }));
+  // Only this object can be uploaded with this URL. Never send Studio credentials to Storage.
+  await new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', signedUrl);
+    xhr.timeout = 600000;
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(Math.round(100 * event.loaded / event.total));
+    };
+    xhr.onabort = xhr.ontimeout = xhr.onerror = () => reject(Error('Unggahan terputus. Silakan coba lagi.'));
+    xhr.onload = () => xhr.status >= 200 && xhr.status < 300
+      ? resolve() : reject(Error('Storage menolak unggahan (HTTP ' + xhr.status + ').'));
+    const form = new FormData();
+    form.append('cacheControl', '3600');
+    form.append('', file);
+    xhr.send(form);
+  });
+  return url;
 }
 
 const when = (iso) => (iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
@@ -138,11 +154,23 @@ function App() {
     return () => clearTimeout(t);
   }, [msg]);
 
+  const [legacy] = useState(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem('studio-content-v1'));
+      if (d?.revision && d.revision !== 'initial' && d.site && d.about && Array.isArray(d.films) && Array.isArray(d.awards)) return d;
+    } catch { /* Tidak ada cadangan yang bisa dibaca. */ }
+    return null;
+  });
   const load = (d) => { saved.current = JSON.stringify(d); setData(d); };
   const say = (kind, title, text, link) => setMsg({ kind, title, text, link });
   const ask = (q) => new Promise((done) => { setQuestion({ ...q, onAnswer: (yes) => { setQuestion(null); done(yes); } }); });
   if (!data) return <Login onEnter={(k, d) => { setKey(k); load(d); }} />;
 
+  const restore = async () => {
+    if (guard || !await ask({ title: 'Buka salinan lama sebagai draf?', text: 'Periksa semua bagian dan unggah ulang media Vercel Blob yang terblokir sebelum menerbitkan. Pilih Batalkan untuk kembali ke versi saat ini.', action: 'Buka draf' })) return;
+    setData({ ...structuredClone(legacy), revision: data.revision, updated: data.updated });
+    say('info', 'Salinan lama dibuka', 'Periksa media dan isi draf sebelum memilih Terbitkan.');
+  };
   const go = (to) => { location.hash = to; };
   const change = () => { setData((d) => ({ ...d })); setMsg(null); };
   const upload = async (file, video, onProgress) => {
@@ -215,6 +243,7 @@ function App() {
             <>
               <h1>Film</h1>
               <p className="lead">Klik film untuk mengubahnya. Tombol panah mengatur urutannya di situs.</p>
+              {legacy && !guard && legacy.revision !== data.revision && <button type="button" onClick={restore}>Buka draf dari browser ini {when(legacy.updated)}</button>}
               <Films films={data.films} open={(i) => go(`film/${i}`)} />
             </>
           )}

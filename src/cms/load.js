@@ -2,7 +2,7 @@ import { about, setAbout } from '../content/about.js';
 import { setAwards } from '../content/awards.js';
 import { setProjects } from '../content/projects.js';
 import { setSite, site } from '../content/site.js';
-const CACHE = 'studio-content-v1';
+const CACHE = 'studio-supabase-v1';
 const toImage = (i, alt='') => i?.src ? {...i, alt:i.alt || alt} : null;
 const images = (list, alt) => (list || []).map((i) => toImage(i, alt)).filter(Boolean);
 const rows = (list) => (list || []).filter((x) => x.title || x.place);

@@ -8,7 +8,7 @@ Buka /studio dan masukkan kata sandi. Studio terbagi menjadi Film, Beranda, Biog
 
 Di Beranda, pilih maksimal enam poster sesuai urutan yang diinginkan. Kosongkan pilihan untuk mode otomatis. Di Film, pilih Short Movie atau Commercial. Alamat film harus unik, memakai huruf kecil, angka dan tanda hubung. Mengganti alamat akan mengubah URL detail. Untuk cuplikan otomatis gunakan MP4 H.264 atau WebM mendatar 16:9. Film penuh bisa berupa file, tautan YouTube, atau Vimeo. Klip berhenti di luar layar dan preferensi pengurangan gerak menonaktifkan putar otomatis.
 
-Gambar JPEG, PNG, WebP dan video MP4, WebM dapat diunggah hingga 100 MB per berkas. Unggahan produksi langsung menjadi file publik di Vercel Blob, termasuk sebelum Terbitkan. Menghapus gambar dari editor melepas tautannya. Untuk menghapus berkas fisik, periksa dahulu penggunaan lainnya di Vercel Storage.
+Gambar JPEG, PNG, WebP dan video MP4, WebM dapat diunggah hingga 50 MB per berkas di produksi. Unggahan produksi langsung menjadi file publik di Supabase Storage, termasuk sebelum Terbitkan. Menghapus gambar dari editor melepas tautannya. Untuk menghapus berkas fisik, periksa dahulu penggunaan lainnya di Supabase Storage.
 
 ## Lokal
 
@@ -16,10 +16,16 @@ Gunakan Node 22.21+ dan jalankan npm ci lalu npm run dev. Buka alamat yang dicet
 
 ## Produksi
 
-Build dengan npm run build. Proyek Vercel memakai satu store Blob publik dan dua variabel server, BLOB_READ_WRITE_TOKEN dari integrasi penyimpanan serta STUDIO_HASH berupa SHA-256 heksadesimal dari kata sandi acak 24 byte yang dikodekan base64url (32 karakter). Untuk rotasi, buat pasangan baru di mesin pribadi dengan perintah berikut. Simpan kata sandi dalam pengelola sandi, perbarui STUDIO_HASH di pengaturan Vercel lalu deploy ulang. Jangan gunakan awalan VITE_ untuk rahasia.
+Build dengan npm run build. Jalankan supabase/migrations/20261222000000_portfolio.sql di proyek Supabase khusus situs. Atur variabel server di Vercel Production berupa SUPABASE_URL, SUPABASE_SECRET_KEY (kunci rahasia server Supabase), dan STUDIO_HASH berupa SHA-256 heksadesimal dari kata sandi acak 24 byte yang dikodekan base64url (32 karakter). Untuk rotasi, buat pasangan baru di mesin pribadi dengan perintah berikut. Simpan kata sandi dalam pengelola sandi, perbarui STUDIO_HASH di pengaturan Vercel lalu deploy ulang. Jangan gunakan awalan VITE_ untuk rahasia.
 
 ```sh
 node -e "const c=require('node:crypto'),p=c.randomBytes(24).toString('base64url'); console.log(p,c.createHash('sha256').update(p).digest('hex'))"
 ```
 
-API /api/content membaca portfolio/content.json dari Blob. Jika belum ada publikasi, situs menggunakan public/published.json. File ini juga menjadi cadangan awal ketika layanan gagal tanpa cache kunjungan. Perbarui salinan cadangan setelah perubahan besar. Editor menggunakan /api/upload untuk mengunggah langsung ke penyimpanan.
+API /api/content membaca satu dokumen di public.filmmaker_content dengan pemeriksaan revisi saat menerbitkan. Data awal dan cadangan tersedia di public/published.json. Bucket filmmaker-media berisi file publik. API /api/upload menerbitkan URL unggah sementara hanya untuk admin.
+
+## Pemulihan setelah pindah penyimpanan
+
+Selama tabel kosong, Studio membaca public/published.json. Publikasi pertama menyimpan dokumen di Supabase. Jika browser di domain yang sama masih menyimpan versi lama yang pernah terbit, buka Studio lalu pilih Film dan Buka draf dari browser ini. Periksa isi draf dan unggah ulang media dari penyimpanan lama yang tidak bisa diakses. Draf hanya menyimpan tautan media. Pilih Batalkan untuk kembali atau Terbitkan untuk menyimpan perubahan.
+
+Jalankan node --test tests/supabase.test.mjs untuk pengujian dengan simulasi database dan Storage.

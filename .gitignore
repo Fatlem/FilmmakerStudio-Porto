@@ -6,3 +6,4 @@ dist
 
 .studio/
 public/uploads/
+supabase/.temp/
