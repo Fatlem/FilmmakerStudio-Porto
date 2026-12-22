@@ -37,3 +37,19 @@ export function writePortfolio(previous, document) {
   // The revision filter and the write run as a single database operation.
   return request('PATCH', '&id=eq.portfolio&revision=eq.' + encodeURIComponent(previous.revision), row);
 }
+
+async function call(method, path, body) {
+  const { url, headers } = config();
+  const response = await fetch(url + '/functions/v1/filmmaker-api/rest/v1/' + path, {
+    method, cache: 'no-store', signal: AbortSignal.timeout(8000),
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  if (!response.ok) throw Error('Analytics ' + method + ' ' + response.status);
+  return method === 'GET' ? response.json() : null;
+}
+export const trackVisit = (v) => call('POST', 'rpc/filmmaker_track', {
+  p_day: v.day, p_path: v.path, p_device: v.device, p_source: v.source, p_fresh: v.fresh,
+});
+export const readVisits = (since) =>
+  call('GET', 'filmmaker_visits?select=day,path,device,source,views,visitors&day=gte.' + since);

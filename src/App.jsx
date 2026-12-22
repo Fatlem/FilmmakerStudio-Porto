@@ -13,6 +13,7 @@ import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
 import ProjectDetail from './pages/ProjectDetail.jsx';
 import Works from './pages/Works.jsx';
+import { track } from './lib/track.js';
 
 const titles = { '/short-movie': 'Short Movie', '/commercial': 'Commercial', '/biograph': 'Biograph', '/achievement': 'Achievement', '/contact': 'Contact' };
 
@@ -26,6 +27,7 @@ export default function App() {
   useEffect(() => {
     const t = pathname === '/' ? '' : titles[pathname] || getProject(pathname.split('/')[2])?.title || 'Tidak ditemukan';
     document.title = t ? `${t} · ${site.brand}` : site.brand;
+    track(pathname);
   }, [pathname]);
 
   return (

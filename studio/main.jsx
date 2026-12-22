@@ -4,11 +4,38 @@ import '@fontsource-variable/instrument-sans';
 import './studio.css';
 import { Achievement, Biograph, Contact, Film, Films, Homepage, isBlank, slugify } from './pages.jsx';
 import { Confirm, Notice, Studio, fixUrl } from './ui.jsx';
+import { Dashboard } from './dashboard.jsx';
 
-const TABS = [['film', 'Film'], ['beranda', 'Beranda'], ['biograph', 'Biograph'], ['achievement', 'Achievement'], ['kontak', 'Kontak']];
+const TABS = [['dashboard', 'Dashboard'], ['film', 'Film'], ['beranda', 'Beranda'], ['biograph', 'Biograph'], ['achievement', 'Achievement'], ['kontak', 'Kontak']];
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm' };
 const LOCAL = !import.meta.env.VERCEL_BUILD && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const headers = (key) => ({ Authorization: 'Bearer ' + key });
+
+// Sesi bertahan saat halaman dimuat ulang. "Ingat saya" menyimpannya juga setelah tab ditutup, selama 14 hari.
+const SESSION = 'studio-session';
+const DRAFT = 'studio-draft';
+const REMEMBER = 14 * 864e5;
+const session = {
+  get() {
+    for (const store of [sessionStorage, localStorage]) {
+      try {
+        const s = JSON.parse(store.getItem(SESSION));
+        if (s?.key && (!s.until || s.until > Date.now())) return s.key;
+        store.removeItem(SESSION);
+      } catch { /* Penyimpanan browser tidak tersedia. */ }
+    }
+    return '';
+  },
+  set(key, remember) {
+    try {
+      sessionStorage.setItem(SESSION, JSON.stringify({ key }));
+      if (remember) localStorage.setItem(SESSION, JSON.stringify({ key, until: Date.now() + REMEMBER }));
+    } catch { /* Tetap masuk tanpa menyimpan sesi. */ }
+  },
+  clear() {
+    try { sessionStorage.removeItem(SESSION); localStorage.removeItem(DRAFT); localStorage.removeItem(SESSION); } catch { /* Tidak ada sesi. */ }
+  },
+};
 
 async function read(r) {
   const data = await r.json().catch(() => ({}));
@@ -94,38 +121,66 @@ function problem({ site, films, awards }) {
   return null;
 }
 
-function Login({ onEnter }) {
+function Login({ onEnter, notice }) {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(notice || '');
   const submit = async (e) => {
     e.preventDefault();
     const key = e.target.password.value.trim();
+    const remember = e.target.remember.checked;
     setBusy(true); setError('');
-    try { onEnter(key, await post(key, { login: true })); } catch (x) { setError(x.message); setBusy(false); }
+    try {
+      const d = await post(key, { login: true });
+      session.set(key, remember);
+      onEnter(key, d);
+    } catch (x) { setError(x.message); setBusy(false); }
   };
   return (
     <main className="login">
       <form onSubmit={submit}>
-        <h1>Studio</h1>
-        <p className="hint">Masuk untuk mengubah isi situs.</p>
+        <span className="mark" aria-hidden="true" />
+        <h1>Masuk ke Studio</h1>
+        <p className="hint">Kelola film, beranda, dan profil yang tampil di situs.</p>
         <div className="field">
-          <label>Kata sandi<input name="password" type={show ? 'text' : 'password'} required autoFocus autoComplete="current-password" /></label>
-          <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />Tampilkan kata sandi</label>
+          <label htmlFor="password">Kata sandi</label>
+          <div className="secret">
+            <input id="password" name="password" type={show ? 'text' : 'password'} required autoFocus autoComplete="current-password" />
+            <button type="button" className="peek" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Sembunyikan' : 'Lihat'}</button>
+          </div>
         </div>
+        <label className="check"><input type="checkbox" name="remember" defaultChecked />Ingat saya di perangkat ini</label>
         <button className="main" disabled={busy}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
         <p role="alert" className="warn">{error}</p>
-        <a href="/">← Kembali ke situs</a>
+        <a className="back" href="/">← Kembali ke situs</a>
       </form>
     </main>
   );
 }
 
+function Loading() {
+  return <main className="login" aria-busy="true"><div className="loading"><span className="mark" aria-hidden="true" /><p className="hint">Membuka Studio…</p></div></main>;
+}
+
+const ICONS = {
+  dashboard: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
+  film: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4',
+  beranda: 'M4 11l8-6 8 6v8h-5v-5H9v5H4z',
+  biograph: 'M12 12a4 4 0 100-8 4 4 0 000 8zM5 20c1-4 4-6 7-6s6 2 7 6',
+  achievement: 'M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M9 20h6',
+  kontak: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  site: 'M14 5h5v5M19 5l-8 8M17 14v5H5V7h5',
+  out: 'M15 12H5M9 8l-4 4 4 4M13 5h6v14h-6',
+};
+const Icon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[d]} /></svg>;
+
 const readHash = () => location.hash.slice(1);
 
 function App() {
-  const [key, setKey] = useState('');
+  const [key, setKey] = useState(session.get);
   const [data, setData] = useState(null);
+  const [checking, setChecking] = useState(() => !!session.get());
+  const [expired, setExpired] = useState('');
   const [uploads, setUploads] = useState(0);
   const [publishing, setPublishing] = useState(false);
   const [msg, setMsg] = useState(null); // { kind, title, text, link }
@@ -142,11 +197,11 @@ function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   useEffect(() => {
-    if (!guard) return undefined;
+    if (!uploads && !publishing) return undefined;
     const warn = (e) => { e.preventDefault(); e.returnValue = true; };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [guard]);
+  }, [uploads, publishing]);
 
   useEffect(() => {
     if (msg?.kind !== 'success') return undefined;
@@ -162,9 +217,33 @@ function App() {
     return null;
   });
   const load = (d) => { saved.current = JSON.stringify(d); setData(d); };
+  // Draf yang belum diterbitkan dipulihkan selama situs belum berubah sejak draf dibuat.
+  const open = (d) => {
+    let draft = null;
+    try { draft = JSON.parse(localStorage.getItem(DRAFT)); } catch { /* Tidak ada draf. */ }
+    saved.current = JSON.stringify(d);
+    setData(draft?.revision === d.revision ? draft : d);
+  };
+
+  // Masuk otomatis dengan sesi yang tersimpan, lalu pulihkan draf yang belum diterbitkan.
+  useEffect(() => {
+    if (!checking) return;
+    post(key, { login: true }).then(open).catch((e) => {
+      session.clear(); setKey('');
+      setExpired(/sandi/i.test(e.message) ? 'Sesi berakhir. Masukkan kata sandi lagi.' : e.message);
+    }).finally(() => setChecking(false));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!data) return;
+    try {
+      if (dirty) localStorage.setItem(DRAFT, JSON.stringify(data)); else localStorage.removeItem(DRAFT);
+    } catch { /* Draf hanya tersimpan di halaman ini. */ }
+  }, [data, dirty]);
   const say = (kind, title, text, link) => setMsg({ kind, title, text, link });
   const ask = (q) => new Promise((done) => { setQuestion({ ...q, onAnswer: (yes) => { setQuestion(null); done(yes); } }); });
-  if (!data) return <Login onEnter={(k, d) => { setKey(k); load(d); }} />;
+  if (checking) return <Loading />;
+  if (!data) return <Login notice={expired} onEnter={(k, d) => { setKey(k); setExpired(''); open(d); }} />;
 
   const restore = async () => {
     if (guard || !await ask({ title: 'Buka salinan lama sebagai draf?', text: 'Periksa semua bagian dan unggah ulang media Vercel Blob yang terblokir sebelum menerbitkan. Pilih Batalkan untuk kembali ke versi saat ini.', action: 'Buka draf' })) return;
@@ -179,7 +258,7 @@ function App() {
   };
 
   const [tab, sub] = hash.split('/');
-  const page = TABS.some(([id]) => id === tab) ? tab : 'film';
+  const page = TABS.some(([id]) => id === tab) ? tab : 'dashboard';
   const at = page === 'film' && sub ? Number(sub) : -1;
   const film = data.films[at];
   const published = new Set(JSON.parse(saved.current).films.map((f) => f.slug));
@@ -214,29 +293,33 @@ function App() {
   };
   const logout = async () => {
     if (dirty && !await ask({ title: 'Keluar tanpa menerbitkan?', text: 'Perubahan yang belum diterbitkan akan hilang.', action: 'Keluar' })) return;
-    setKey(''); setData(null); setMsg(null); go('film');
+    session.clear(); setKey(''); setData(null); setMsg(null); go('');
   };
 
   const state = publishing ? 'busy' : uploads ? 'busy' : dirty ? 'dirty' : 'done';
   const status = publishing ? 'Menerbitkan…' : uploads ? 'Mengunggah…' : dirty ? 'Belum diterbitkan' : data.updated ? `Terbit ${when(data.updated)}` : 'Sudah terbit';
   return (
     <Studio.Provider value={{ change, upload, ask }}>
-      <header>
-        <div className="bar">
-          <strong>/ Studio</strong>
-          <span role="status" className={`status ${state}`}>{status}</span>
-          <div className="bar-end">
-            {dirty && !publishing && <button type="button" disabled={uploads > 0} onClick={undo}>Batalkan</button>}
-            <button type="button" className="main" disabled={!dirty || publishing || uploads > 0} onClick={publish}>{publishing ? 'Menerbitkan…' : 'Terbitkan'}</button>
-          </div>
-        </div>
+      <aside className="side">
+        <div className="brand"><span className="mark" aria-hidden="true" /><span><strong>Studio</strong><small>{data.site.brand}</small></span></div>
         <nav aria-label="Bagian Studio">
-          {TABS.map(([id, name]) => <button type="button" key={id} aria-current={page === id ? 'page' : undefined} onClick={() => leave(id)}>{name}</button>)}
-          <a href="/" target="_blank" rel="noreferrer">Lihat situs ↗</a>
-          <button type="button" disabled={publishing || uploads > 0} onClick={logout}>Keluar</button>
+          {TABS.map(([id, name]) => (
+            <button type="button" key={id} aria-current={page === id ? 'page' : undefined} onClick={() => leave(id)}><Icon d={id} />{name}</button>
+          ))}
         </nav>
+        <div className="side-end">
+          <a href="/" target="_blank" rel="noreferrer"><Icon d="site" />Lihat situs</a>
+          <button type="button" disabled={publishing || uploads > 0} onClick={logout}><Icon d="out" />Keluar</button>
+        </div>
+      </aside>
+      <header className="top">
+        <span role="status" className={`status ${state}`}>{status}</span>
+        <div className="top-end">
+          {dirty && !publishing && <button type="button" disabled={uploads > 0} onClick={undo}>Batalkan</button>}
+          <button type="button" className="main" disabled={!dirty || publishing || uploads > 0} onClick={publish}>{publishing ? 'Menerbitkan…' : 'Terbitkan'}</button>
+        </div>
       </header>
-      <main>
+      <main className="content">
         <fieldset disabled={publishing}>
           {page === 'film' && film && <Film key={at} data={data} at={at} published={published} back={() => leave('film')} />}
           {page === 'film' && !film && (
@@ -247,6 +330,7 @@ function App() {
               <Films films={data.films} open={(i) => go(`film/${i}`)} />
             </>
           )}
+          {page === 'dashboard' && <Dashboard data={data} token={key} go={go} />}
           {page === 'beranda' && <Homepage data={data} />}
           {page === 'biograph' && <Biograph about={data.about} />}
           {page === 'achievement' && <Achievement data={data} />}

@@ -15,7 +15,11 @@ Deno.serve(async (req) => {
     (method === 'PATCH' && search.startsWith(one + '&revision=eq.') &&
       /^[a-z0-9-]{1,64}$/.test(search.slice((one + '&revision=eq.').length)))
   )
-  if (!allowed && !(sign && method === 'POST' && !search)) return new Response(null, {status:403})
+  // Statistik: tambah satu kunjungan, atau baca hitungan sejak tanggal tertentu.
+  const track = path === '/rest/v1/rpc/filmmaker_track' && method === 'POST' && !search
+  const visits = path === '/rest/v1/filmmaker_visits' && method === 'GET' &&
+    /^\?select=day,path,device,source,views,visitors&day=gte\.\d{4}-\d{2}-\d{2}$/.test(search)
+  if (!allowed && !track && !visits && !(sign && method === 'POST' && !search)) return new Response(null, {status:403})
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   const upstream = await fetch(Deno.env.get('SUPABASE_URL')! + path + search, {
     method, redirect:'error',

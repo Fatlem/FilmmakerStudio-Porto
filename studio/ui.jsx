@@ -288,3 +288,37 @@ export function Video({ label, hint, value, onLink, onFile }) {
     </div>
   );
 }
+
+/** Titik fokus video untuk layar tegak: HP hanya menampilkan potongan tengah video mendatar. */
+export function Framing({ src, of, k }) {
+  const { change } = useStudio();
+  const x = of[k] ?? 0.5;
+  const set = (v) => { of[k] = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100; change(); };
+  const drag = (e) => {
+    if (e.buttons !== 1 && e.type !== 'pointerdown') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    // geser ke kanan = melihat bagian kiri video, seperti menggeser gambar dengan jari
+    const start = e.currentTarget.dataset.start;
+    if (e.type === 'pointerdown') { e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.start = `${e.clientX},${x}`; return; }
+    const [cx, cv] = (start || `${e.clientX},${x}`).split(',').map(Number);
+    set(cv - ((e.clientX - cx) / r.width) * 0.35);
+  };
+  return (
+    <div className="field framing">
+      <span className="label">Posisi video di HP</span>
+      <div className="framing-body">
+        <div className="phone" onPointerDown={drag} onPointerMove={drag} title="Geser untuk mengatur posisi">
+          <video src={src} muted loop autoPlay playsInline style={{ objectPosition: `${x * 100}% 50%` }} />
+        </div>
+        <div className="framing-side">
+          <p className="hint">Layar HP berdiri tegak, jadi hanya sebagian video yang terlihat. Geser video di dalam bingkai, atau pakai penggeser, sampai bagian terpenting ada di tengah.</p>
+          <input type="range" min="0" max="100" value={Math.round(x * 100)} aria-label="Posisi video di HP, kiri ke kanan" onChange={(e) => set(e.target.value / 100)} />
+          <div className="framing-scale"><span>Kiri</span><span>Tengah</span><span>Kanan</span></div>
+          <div className="tools">
+            <button type="button" onClick={() => set(0.5)} disabled={x === 0.5}>Kembalikan ke tengah</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

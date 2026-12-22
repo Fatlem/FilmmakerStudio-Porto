@@ -2,6 +2,7 @@ import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { loadEnv } from 'vite';
 import { authenticated, initial, publication, types } from './core.js';
+import { sinceDays, visit } from './analytics.js';
 export function localStudio() {
   function setup(server) {
     let hash = loadEnv('development', process.cwd(), 'STUDIO_').STUDIO_HASH;
@@ -11,6 +12,40 @@ export function localStudio() {
       console.log('Kata sandi Studio lokal untuk sesi ini', pass);
     }
     const path = '.studio/content.json';
+    // Statistik lokal: { "hari|halaman|perangkat|sumber": [kunjungan, pengunjung] }
+    const stats = '.studio/analytics.json';
+    server.middlewares.use(async (req, res, next) => {
+      const [route, query] = req.url.split('?');
+      if (!['/api/track', '/api/stats'].includes(route)) return next();
+      res.setHeader('Cache-Control', 'no-store');
+      const counts = existsSync(stats) ? JSON.parse(readFileSync(stats)) : {};
+      if (route === '/api/track' && req.method === 'POST') {
+        let raw = '';
+        for await (const part of req) { raw += part; if (raw.length > 2048) break; }
+        let body = null;
+        try { body = JSON.parse(raw); } catch { /* Abaikan data rusak. */ }
+        const v = visit(body, req.headers['user-agent']);
+        if (v) {
+          const key = [v.day, v.path, v.device, v.source].join('|');
+          const [views = 0, visitors = 0] = counts[key] || [];
+          counts[key] = [views + 1, visitors + (v.fresh ? 1 : 0)];
+          mkdirSync('.studio', { recursive: true });
+          writeFileSync(stats, JSON.stringify(counts));
+        }
+        res.statusCode = 204;
+        return res.end();
+      }
+      res.setHeader('Content-Type', 'application/json');
+      if (req.method !== 'GET' || !authenticated(req, hash)) {
+        res.statusCode = 401;
+        return res.end(JSON.stringify({ error: 'Kata sandi salah.' }));
+      }
+      const since = sinceDays(new URLSearchParams(query).get('days'));
+      const rows = Object.entries(counts)
+        .map(([key, [views, visitors]]) => { const [day, path, device, source] = key.split('|'); return { day, path, device, source, views, visitors }; })
+        .filter((r) => r.day >= since);
+      res.end(JSON.stringify({ rows }));
+    });
     server.middlewares.use(async (req, res, next) => {
       if (!['/api/content', '/api/upload'].includes(req.url)) return next();
       res.setHeader('Content-Type', 'application/json');

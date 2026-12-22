@@ -1,6 +1,7 @@
 import { categories, sectionOf, sectionPath } from '../src/content/projects.js';
 import { selectFilms } from '../src/lib/selection.js';
-import { Card, Field, Gallery, Lines, More, Picture, Rows, Video, isSample, useStudio } from './ui.jsx';
+import { Card, Field, Framing, Gallery, Lines, More, Picture, Rows, Video, isSample, useStudio } from './ui.jsx';
+import { parseVideo } from '../src/lib/utils.js';
 
 export const slugify = (s) =>
   (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -10,7 +11,7 @@ const videoOf = (f) => f.trailerUrl || f.trailerFile || '';
 const cover = (f) => f.poster?.src || f.stills?.[0]?.src || undefined;
 export const isBlank = (f) => !f.title && !cover(f) && !videoOf(f) && !f.synopsis;
 
-function missing(f) {
+export function missing(f) {
   const texts = [f.genre, f.role, f.director, f.dop, f.editor, f.synopsis, f.btsNote, ...(f.crew || []).map((c) => c.name)];
   return [
     !f.title?.trim() && 'judul', !cover(f) && 'poster', !videoOf(f) && 'video film',
@@ -203,8 +204,9 @@ export function Homepage({ data }) {
       <Card title="Video latar">
         <Video
           label="Video di belakang nama" value={site.showreel || site.clip || ''} hint="Berputar tanpa suara. Kalau kosong, cuplikan film pertama yang dipakai."
-          onFile={(v) => { site.showreel = v; site.clip = ''; }}
+          onFile={(v) => { site.showreel = v; site.clip = ''; site.showreelFocusX = 0.5; }}
         />
+        {parseVideo(site.showreel || site.clip)?.type === 'file' && <Framing src={parseVideo(site.showreel || site.clip).src} of={site} k="showreelFocusX" />}
       </Card>
       <More title="Lainnya">
         <label className="check">
