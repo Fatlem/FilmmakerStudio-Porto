@@ -290,33 +290,102 @@ export function Video({ label, hint, value, onLink, onFile }) {
 }
 
 /** Titik fokus video untuk layar tegak: HP hanya menampilkan potongan tengah video mendatar. */
+const PHONE = 9 / 19.5;
+const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
 export function Framing({ src, of, k }) {
   const { change } = useStudio();
   const x = of[k] ?? 0.5;
   const set = (v) => { of[k] = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100; change(); };
-  const drag = (e) => {
-    if (e.buttons !== 1 && e.type !== 'pointerdown') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    // geser ke kanan = melihat bagian kiri video, seperti menggeser gambar dengan jari
-    const start = e.currentTarget.dataset.start;
-    if (e.type === 'pointerdown') { e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.start = `${e.clientX},${x}`; return; }
-    const [cx, cv] = (start || `${e.clientX},${x}`).split(',').map(Number);
-    set(cv - ((e.clientX - cx) / r.width) * 0.35);
+  const full = useRef(null);
+  const phone = useRef(null);
+  const frame = useRef(null);
+  const grab = useRef(null);
+  const [ratio, setRatio] = useState(16 / 9);
+  const [playing, setPlaying] = useState(true);
+  const [time, setTime] = useState(0);
+  const [length, setLength] = useState(0);
+  // bagian video yang terlihat di HP, sebagai pecahan lebar video
+  const part = Math.min(1, PHONE / ratio);
+
+  useEffect(() => {
+    if (!playing) return undefined;
+    let raf = requestAnimationFrame(function tick() {
+      const v = full.current;
+      if (v) {
+        setTime(v.currentTime);
+        // jaga pratinjau HP tetap sejalan dengan klip utuh
+        if (phone.current && Math.abs(phone.current.currentTime - v.currentTime) > 0.25) phone.current.currentTime = v.currentTime;
+      }
+      raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [playing]);
+
+  const both = (fn) => [full.current, phone.current].forEach((v) => v && fn(v));
+  const toggle = () => {
+    if (playing) { both((v) => v.pause()); seek(full.current.currentTime); setPlaying(false); }
+    else { both((v) => { v.currentTime = full.current.currentTime; v.play().catch(() => {}); }); setPlaying(true); }
   };
+  const seek = (t) => { both((v) => { v.currentTime = t; }); setTime(t); };
+  const step = (d) => seek(Math.min(length, Math.max(0, time + d)));
+
+  // kotak di atas klip utuh menandai bagian yang tampil di HP; seret untuk memindahkannya
+  const down = (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const r = frame.current.getBoundingClientRect();
+    const onBox = e.target.closest('.window');
+    grab.current = { from: e.clientX, x, width: r.width, left: r.left };
+    if (!onBox && part < 1) {
+      const center = (e.clientX - r.left) / r.width;
+      set((center - part / 2) / (1 - part));
+      grab.current.x = Math.min(1, Math.max(0, (center - part / 2) / (1 - part)));
+    }
+  };
+  const move = (e) => {
+    const g = grab.current;
+    if (!g || part >= 1) return;
+    set(g.x + (e.clientX - g.from) / g.width / (1 - part));
+  };
+  const up = () => { grab.current = null; };
+
   return (
     <div className="field framing">
       <span className="label">Posisi video di HP</span>
+      <p className="hint">Layar HP berdiri tegak, jadi hanya bagian di dalam kotak yang terlihat. Jeda klip di adegan penting, lalu seret kotaknya sampai bagian terpenting masuk.</p>
       <div className="framing-body">
-        <div className="phone" onPointerDown={drag} onPointerMove={drag} title="Geser untuk mengatur posisi">
-          <video src={src} muted loop autoPlay playsInline style={{ objectPosition: `${x * 100}% 50%` }} />
-        </div>
-        <div className="framing-side">
-          <p className="hint">Layar HP berdiri tegak, jadi hanya sebagian video yang terlihat. Geser video di dalam bingkai, atau pakai penggeser, sampai bagian terpenting ada di tengah.</p>
-          <input type="range" min="0" max="100" value={Math.round(x * 100)} aria-label="Posisi video di HP, kiri ke kanan" onChange={(e) => set(e.target.value / 100)} />
-          <div className="framing-scale"><span>Kiri</span><span>Tengah</span><span>Kanan</span></div>
-          <div className="tools">
-            <button type="button" onClick={() => set(0.5)} disabled={x === 0.5}>Kembalikan ke tengah</button>
+        <div className="framing-main">
+          <div
+            className="clip" ref={frame} style={{ aspectRatio: ratio }}
+            onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+          >
+            <video
+              ref={full} src={src} muted loop autoPlay playsInline
+              onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoWidth) setRatio(v.videoWidth / v.videoHeight); setLength(v.duration || 0); }}
+            />
+            <span className="shade" style={{ left: 0, width: `${x * (1 - part) * 100}%` }} />
+            <span className="shade" style={{ right: 0, width: `${(1 - part) * (1 - x) * 100}%` }} />
+            <span className="window" style={{ left: `${x * (1 - part) * 100}%`, width: `${part * 100}%` }}><i>HP</i></span>
           </div>
+          <div className="player">
+            <button type="button" className="play" onClick={toggle} aria-label={playing ? 'Jeda klip' : 'Putar klip'}>{playing ? 'Ⅱ' : '▶'}</button>
+            <button type="button" onClick={() => step(-1)} aria-label="Mundur 1 detik">−1d</button>
+            <input
+              type="range" min="0" max={length || 1} step="0.04" value={Math.min(time, length || 1)} aria-label="Waktu klip"
+              onChange={(e) => { if (playing) { both((v) => v.pause()); setPlaying(false); } seek(Number(e.target.value)); }}
+            />
+            <button type="button" onClick={() => step(1)} aria-label="Maju 1 detik">+1d</button>
+            <span className="time">{clock(time)} / {clock(length)}</span>
+          </div>
+          <div className="framing-row">
+            <input type="range" min="0" max="100" value={Math.round(x * 100)} aria-label="Posisi video di HP, kiri ke kanan" onChange={(e) => set(e.target.value / 100)} />
+            <button type="button" onClick={() => set(0.5)} disabled={x === 0.5}>Ke tengah</button>
+          </div>
+          <div className="framing-scale"><span>Kiri</span><span>Tengah</span><span>Kanan</span></div>
+        </div>
+        <div className="phone" aria-label="Pratinjau di HP">
+          <video ref={phone} src={src} muted loop autoPlay playsInline style={{ objectPosition: `${x * 100}% 50%` }} />
         </div>
       </div>
     </div>
