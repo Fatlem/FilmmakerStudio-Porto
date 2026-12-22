@@ -9,11 +9,11 @@ import { initial } from '../server/core.js';
 const token = 'a'.repeat(32);
 process.env.STUDIO_HASH = createHash('sha256').update(token).digest('hex');
 process.env.SUPABASE_URL = 'https://test.supabase.co';
-process.env.SUPABASE_SECRET_KEY = 'sb_secret_test';
+process.env.FILMMAKER_TOKEN = 'sb_secret_test';
 async function call(handler, body, admin = true) {
   const res = { setHeader() {}, status(code) { this.code = code; return this; }, json(value) { this.value = value; } };
   await handler({method: body ? 'POST' : 'GET', headers: admin ? {authorization:'Bearer '+token} : {}, body}, res);
-  assert.ok(!JSON.stringify(res.value).includes(process.env.SUPABASE_SECRET_KEY));
+  assert.ok(!JSON.stringify(res.value).includes(process.env.FILMMAKER_TOKEN));
   return res;
 }
 
@@ -28,7 +28,7 @@ test('no requests for unauthorized changes or invalid uploads', async t => {
 test('empty database, login, publication and concurrent edits',async t=>{
   let saved, race = false;
   t.mock.method(globalThis,'fetch',async (url, opts)=>{
-    assert.equal(opts.headers.apikey,process.env.SUPABASE_SECRET_KEY);
+    assert.equal(opts.headers['x-filmmaker-token'],process.env.FILMMAKER_TOKEN);
     if(opts.method==='GET') return Response.json(saved ? [saved] : []);
     if(saved) {
       assert.equal(opts.method,'PATCH');
@@ -55,7 +55,7 @@ test('empty database, login, publication and concurrent edits',async t=>{
 
 test('storage signs a unique path for the browser',async t=>{
   t.mock.method(globalThis,'fetch',async url=>{
-    const path = new URL(url).pathname.replace('/storage/v1','');
+    const path = new URL(url).pathname.replace('/functions/v1/filmmaker-api/storage/v1','');
     return Response.json({url:path+'?token=temporary'});
   });
   const res=await call(upload,{type:'video/mp4',size:100});

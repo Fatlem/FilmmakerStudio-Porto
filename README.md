@@ -16,7 +16,7 @@ Gunakan Node 22.21+ dan jalankan npm ci lalu npm run dev. Buka alamat yang dicet
 
 ## Produksi
 
-Build dengan npm run build. Jalankan supabase/migrations/20261222000000_portfolio.sql di proyek Supabase khusus situs. Atur variabel server di Vercel Production berupa SUPABASE_URL, SUPABASE_SECRET_KEY (kunci rahasia server Supabase), dan STUDIO_HASH berupa SHA-256 heksadesimal dari kata sandi acak 24 byte yang dikodekan base64url (32 karakter). Untuk rotasi, buat pasangan baru di mesin pribadi dengan perintah berikut. Simpan kata sandi dalam pengelola sandi, perbarui STUDIO_HASH di pengaturan Vercel lalu deploy ulang. Jangan gunakan awalan VITE_ untuk rahasia.
+Build dengan npm run build. Jalankan supabase/migrations/20261222000000_portfolio.sql di proyek Supabase. Pasang rahasia FILMMAKER_TOKEN acak 32 byte dalam bentuk hex di Supabase dan Vercel. Deploy supabase/functions/filmmaker-api dengan --no-verify-jwt karena fungsi memeriksa token khusus ini. Kunci service_role tetap di Supabase. Atur variabel server di Vercel Production berupa SUPABASE_URL, FILMMAKER_TOKEN, dan STUDIO_HASH berupa SHA-256 heksadesimal dari kata sandi acak 24 byte yang dikodekan base64url (32 karakter). Untuk rotasi, buat pasangan baru di mesin pribadi dengan perintah berikut. Simpan kata sandi dalam pengelola sandi, perbarui STUDIO_HASH di pengaturan Vercel lalu deploy ulang. Jangan gunakan awalan VITE_ untuk rahasia.
 
 ```sh
 node -e "const c=require('node:crypto'),p=c.randomBytes(24).toString('base64url'); console.log(p,c.createHash('sha256').update(p).digest('hex'))"

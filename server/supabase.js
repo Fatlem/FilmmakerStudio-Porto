@@ -2,21 +2,23 @@ import { StorageClient } from '@supabase/storage-js';
 
 export function config() {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, '');
-  const key = process.env.SUPABASE_SECRET_KEY?.trim();
+  const key = process.env.FILMMAKER_TOKEN?.trim();
   if (!url || !key || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)) {
     throw Error('Supabase configuration missing');
   }
-  return { url, headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: 'Bearer ' + key } : {}) } };
+  return { url, headers: { 'x-filmmaker-token': key } };
 }
 
 export function mediaBucket() {
   const { url, headers } = config();
-  return new StorageClient(url + '/storage/v1', headers).from('filmmaker-media');
+  return new StorageClient(url + '/storage/v1', headers, (input, init) =>
+    fetch(url + '/functions/v1/filmmaker-api' + new URL(input).pathname, init)
+  ).from('filmmaker-media');
 }
 
 async function request(method, filter, row) {
   const { url, headers } = config();
-  const endpoint = url + '/rest/v1/filmmaker_content?select=document' + filter;
+  const endpoint = url + '/functions/v1/filmmaker-api/rest/v1/filmmaker_content?select=document' + filter;
   const response = await fetch(endpoint, {
     method, cache: 'no-store', signal: AbortSignal.timeout(8000),
     headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'return=representation' },
